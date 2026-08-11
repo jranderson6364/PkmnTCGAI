@@ -48,12 +48,16 @@ def main():
         print(f"{name[:44]:44} {p:>6} {t:>6}")
 
     print("-" * 58)
-    print(f"{'BODY PROSE':44} {total_prose:>6} {total_table:>6}")
-    slack = CAP - total_prose
+    print(f"{'BODY':44} {total_prose:>6} {total_table:>6}")
+
+    # We grade against the STRICT reading -- prose + table text -- because a word
+    # counter run on the submitted markdown body will count table cells too. Prose
+    # alone is reported for context only.
+    strict = total_prose + total_table
+    slack = CAP - strict
     verdict = f"{slack} words of slack" if slack >= 0 else f"OVER BY {-slack}"
-    print(f"\ncap {CAP} -> {verdict}")
-    print(f"prose + tables = {total_prose + total_table}"
-          f" ({'within' if total_prose + total_table <= CAP else 'over'} cap if tables count)")
+    print(f"\nprose only            {total_prose:>5}  (context)")
+    print(f"STRICT (prose+tables) {strict:>5}  vs cap {CAP} -> {verdict}")
     return 0 if slack >= 0 else 1
 
 

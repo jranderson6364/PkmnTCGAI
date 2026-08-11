@@ -84,6 +84,43 @@ thing the project produced. The error table above is also material: a report who
 is measurement rigor was itself carrying six quantitative errors until adversarially
 reviewed, which is the strongest available argument for adversarial review as a step.
 
+**ROUND 3 (same day) — a dedicated fact-checker found eight MORE errors, total 14.**
+Verifying every quantitative claim against the repo rather than against this log:
+
+| error | correct value |
+|---|---|
+| §2: "Genesect + Handheld Fan pre-empts the wall by blocking ACE SPEC play" | **FALSE mechanic.** Mist (#11) and Rock Fighting (#20) both have `Rule = n/a` in `docs/EN_Card_Data.csv` — **neither is an ACE SPEC.** `docs/piloting-guide.md` asserts this and is itself wrong. Enhanced Hammer is the only real answer; Genesect measures 0.0 plays/game, 100% rot |
+| §2: Night Stretcher "we found the lever and never pulled it" | **It was pulled.** `main_ns` 30.8%, `main_ns1` 37.5% → CLOSED negative. Better finding: winner-card correlation is archetype-confounded |
+| §4: "IQL — win vs teacher, below bar" | Gated on **sign-accuracy 0.477** on a corpus later found defective; this log says round 1 "is NOT a verdict on IQL" and round 2 never ran → **inconclusive.** Count changed 9 → **8 closed + 1 inconclusive** |
+| §5.1: the withdrawn "+9.0pp endgame search" attributed to placebo contamination | The placebo **exempts mirror-measured results**; v29's +59% was a mirror. What it invalidates is the **asymmetric gauntlet gate we reverted that agent on** (73%/75% vs an 88% bar) — so we cannot tell whether it was good |
+| §3: "~40 named features" / "32-entry" | **29 tuned** (what CEM optimised, `panel_search.py:11`) |
+| §4: "n≥400" | **n=100–400** (BC/DAgger n=100, ACAN n=200) |
+| §6: "93–99% across seven anchors; one at 33.9%" | **96–98.5%** on four scripted bots, **63–68.5%** vs our own older versions; 33.9% is the *rejected v31 candidate's* gate, not a gauntlet matchup |
+| §3: classifier "92.3% / 99.1%" as the operative figure | That is the easy 5-bot task; honest real-replay figures are **82.4% agreement / 78.7% recognition ceiling**, and `main.py`'s `hammer_mist` fires only once `opp_mist` is true — the wall response is **reactive, not anticipatory** |
+
+**Also disclosed rather than smoothed over:** the two σ estimates are now stated
+explicitly (39 at df 2; 108 at df 1) together with the consequence — **judged against the
+high-exposure σ, the retracted +194.8 would read 3.5 SE and survive.** The retraction is
+therefore an *exposure-mismatch* argument, not a power argument. A reviewer caught that the
+draft had silently used the two σ in adjacent sections to suit each conclusion.
+
+**Rubric scoring (simulated panel, 0–5 per bullet):** 3.01/5 ≈ 60% as of revision 2, with
+a realistic ceiling of ~3.54/5 ≈ 71% — and **bullet (e), competition performance, is the
+entire remaining gap** and is unpurchasable (code frozen, ladder closing, and a fresh ship
+would land at ~85 games, below the trustworthiness threshold).
+
+**New artifact:** `FIG-graveyard` plots the six arms that share one metric with the 8–17%
+band and the parity line, which fixes the metric-mixing the old nine-row table invited
+(win rate and sign-accuracy juxtaposed in one column). Four figures now built and visually
+inspected.
+
+**Standing lesson for the report's own §5:** across three review rounds, **14 quantitative
+errors** were found in a document whose thesis is measurement discipline — six from
+self-review, eight only from a line-by-line audit against primary sources. Two came from
+this log and one from `CLAUDE.md`, i.e. from the project's own records rather than from
+carelessness in drafting. Auditing claims against *primary* evidence, not against your own
+summaries, is the step that caught them.
+
 ---
 
 ## 2026-08-11 — `publicScore` converges with game exposure: the noise band is an artifact, "776.2" is not defensible, and the search-is-a-ladder-lever claim is FALSIFIED

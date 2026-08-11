@@ -27,14 +27,13 @@ improvement we attempted, including the one we announced.*
 
 ## 1. The problem
 
-Imperfect information where the hidden fact that decides games is specific rather than
-generic: **whether the opponent's Active holds one of the two Special Energies that blank
-our only attack.** Options are variable (2–50, positional), reward is win/loss across ~150
-decisions, and timeout is an instant loss. No perfect-information state exists to search,
-which rules out vanilla AlphaZero and points to determinization and belief-state methods.
-
-One property dominated everything: **a strong hand-authored heuristic is cheap and hard to
-beat.** The task is not "learn to play" but "learn to *exceed* a strong teacher."
+Imperfect information where the hidden fact that decides games is specific: **whether the
+opponent's Active holds one of the two Special Energies that blank our only attack.**
+Options are variable (2–50, positional), reward is win/loss across ~150 decisions, and
+timeout is an instant loss. No perfect-information state exists to search, which rules out
+vanilla AlphaZero and points to determinization and belief-state methods. And **a strong
+hand-authored heuristic is cheap and hard to beat** — so the task is not "learn to play"
+but "learn to *exceed* a strong teacher."
 
 ---
 
@@ -52,16 +51,15 @@ evolution, Dudunsparce's Run Away Draw for 3.
 
 **Key cards.**
 
-- **Telepath Psychic ×4** (vs Basic Psychic ×2) — pays the attack cost *and* benches 2
-  Abra on attach: energy and development in one card.
-- **Enriching Energy ×1 → Dudunsparce only.** It is Colorless and *cannot* pay Powerful
-  Hand's cost, so it never goes on Alakazam. Run Away Draw shuffles Dudunsparce and the
-  Enriching back, re-attaching and re-drawing the same ACE SPEC all game.
+- **Telepath Psychic ×4** (vs Basic Psychic ×2) — pays the attack cost *and* benches 2 Abra
+  on attach: energy and development in one card.
+- **Enriching Energy ×1 → Dudunsparce only.** Colorless, so it *cannot* pay Powerful Hand's
+  cost and never goes on Alakazam. Run Away Draw shuffles Dudunsparce and the Enriching
+  back, re-attaching and re-drawing the same ACE SPEC all game.
 - **Enhanced Hammer ×2** — the *only* real answer to a wall: strip the Special Energy.
-- **Rare Candy ×3** (skip Kadabra when racing) and **Sacred Ash ×1** (recover the line
-  from discard against board-thinning).
-- **Fezandipiti ex ×1** — a deliberate 2-prize liability in an otherwise single-prize list,
-  accepted for Flip the Script (draw 3 after a KO).
+- **Rare Candy ×3** (skip Kadabra when racing); **Sacred Ash ×1** (recover the line from
+  discard); **Fezandipiti ex ×1** — a deliberate 2-prize liability in an otherwise
+  single-prize list, accepted for Flip the Script (draw 3 after a KO).
 
 **The trade, measured.** Prize-trade efficiency **2.35** — prizes taken per prize
 conceded — bought with the pool's slowest setup (first attack turn **6.0** vs 2.4–4.5).
@@ -138,14 +136,13 @@ reports 25% for BC+PPO against their own heuristic on a different deck: the wall
 structural, not our bug.
 
 **Result 2 — a student could not reproduce a teacher edge we could not establish.** We
-distilled the *search* rather than the heuristic. Its control read +9.5 percentage points;
-after subtracting the sham-placebo floor (§5.1) that is **+6.3 ± 8.4pp, which spans
-zero.** So we cannot claim the search was better — and ACAN reproduced none of it
-regardless. The diagnostics that predicted the failure do not depend on the effect's size:
-the net's confidence was uncorrelated with its correctness, and exact-match precision
-*fell* (0.119 → 0.054) as data grew. Mechanism: the search conditions on
-belief-determinized rollout information the student's features do not carry. Not
-can't-exceed-teacher — **can't-reproduce-teacher.**
+distilled the *search* rather than the heuristic. Its control read +9.5pp; after
+subtracting the sham-placebo floor (§5.1) that is **+6.3 ± 8.4pp, which spans zero** — so
+we cannot claim the search was better, and ACAN reproduced none of it regardless. The
+diagnostics that predicted this do not depend on the effect's size: confidence was
+uncorrelated with correctness, and exact-match precision *fell* (0.119 → 0.054) as data
+grew. Mechanism: the search conditions on belief-determinized rollout information the
+student's features do not carry. Not can't-exceed-teacher — **can't-reproduce-teacher.**
 
 ---
 
@@ -181,9 +178,9 @@ entitled to make. `[FIG-placebo]`
 |---|---|---|---|---|---|
 | score | 555.9 | 708.9 | 621.1 | 673.5 | 597.6 |
 
-We first read this as an 88-point noise *floor* — a bar to clear. Wrong: ratings seed at a
-600 floor and random-walk toward truth as games accumulate, so it is a **convergence
-curve**, and the two lowest-exposure copies are the two extremes. `[FIG-exposure]`
+We first read the spread as an 88-point noise *floor* — a bar to clear. Wrong: ratings seed
+at a 600 floor and random-walk toward truth as games accumulate, making it a **convergence
+curve**. The two lowest-exposure copies are the two extremes. `[FIG-exposure]`
 
 **Which σ applies, stated explicitly, because the two estimates disagree — and that
 disagreement *is* the finding.** From the three ≥173-game ships, σ̂ = **39** (df 2), so
@@ -247,11 +244,11 @@ anything. Candidly, that ordering was an **accident**: the backstop shipped 15 s
 after the experiment, per a safety convention, not a decision.
 
 **And the comparison that matters most.** Two public, forkable notebooks pilot *our own
-deck* at **778.2 and 739.7** — roughly 180 points above us. That is 1.2× our own MDE, so
-unlike every improvement we attempted, **it is an effect our instrument can resolve** (we
-did not audit their exposure, so treat it as indicative). The honest reading is not that
-the leaderboard defeated us: **the pilot was the gap**, and it is the one ladder-scale
-effect we could measure.
+deck* at **778.2 and 739.7** — roughly 180 points above us, or 1.2× our own MDE. So unlike
+every improvement we attempted, **it is an effect our instrument can resolve** (we did not
+audit their exposure, so treat it as indicative). The honest reading is not that the
+leaderboard defeated us: **the pilot was the gap**, and it is the one ladder-scale effect
+we could measure.
 
 Noise was binding at the scale of the improvements we could engineer (~25 points), never at
 the scale of the gap to better pilots (~180) or to the top-8 cutoff (~550). Those gaps are

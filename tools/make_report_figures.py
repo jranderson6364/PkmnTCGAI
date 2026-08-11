@@ -60,6 +60,23 @@ def _style(ax):
     ax.tick_params(colors=INK_2, labelsize=9, length=0)
 
 
+def _canvas(title, subtitle):
+    """Figure with title/subtitle placed at figure level.
+
+    tight_layout does not reserve room for a multi-line annotation above the axes,
+    which silently clipped the title and overlapped the subtitle; explicit
+    positioning with reserved top margin is predictable instead.
+    """
+    fig, ax = plt.subplots(figsize=(8.4, 5.1), facecolor=SURFACE)
+    fig.subplots_adjust(left=0.105, right=0.975, top=0.775, bottom=0.135)
+    fig.text(0.105, 0.955, title, fontsize=13, color=INK,
+             fontweight="bold", ha="left", va="top")
+    fig.text(0.105, 0.885, subtitle, fontsize=9.5, color=INK_2,
+             ha="left", va="top", linespacing=1.5)
+    _style(ax)
+    return fig, ax
+
+
 def bt_ratings(path="training/round_robin_matrix.csv"):
     """Bradley-Terry ratings (Elo scale, v29d = 0) from a pairwise win matrix."""
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
@@ -91,8 +108,11 @@ def bt_ratings(path="training/round_robin_matrix.csv"):
 
 
 def fig_exposure():
-    fig, ax = plt.subplots(figsize=(7.6, 4.6), facecolor=SURFACE)
-    _style(ax)
+    fig, ax = _canvas(
+        "Identical code, five submissions: the rating converges with exposure",
+        "Every point is the same 24,857-byte tarball (SHA-256 acef3750…), uploaded five times.\n"
+        "The two lowest-exposure copies are the two extremes.",
+    )
 
     lo = [(g, s) for g, s in IDENTICAL if g < LOW_CUT]
     hi = [(g, s) for g, s in IDENTICAL if g >= LOW_CUT]
@@ -129,10 +149,10 @@ def fig_exposure():
     ax.axhline(SEED_FLOOR, color=INK_MUTED, linewidth=1.4, linestyle=(0, (5, 4)), zorder=2)
     ax.annotate(
         "600.0 seeding floor",
-        xy=(315, SEED_FLOOR),
-        xytext=(0, -13),
+        xy=(6, SEED_FLOOR),
+        xytext=(0, 6),
         textcoords="offset points",
-        ha="right",
+        ha="left",
         fontsize=8.5,
         color=INK_MUTED,
     )
@@ -146,18 +166,8 @@ def fig_exposure():
 
     ax.set_xlabel("ladder games played", fontsize=10, color=INK_2)
     ax.set_ylabel("publicScore", fontsize=10, color=INK_2)
-    ax.set_xlim(0, 340)
-    ax.set_ylim(520, 760)
-    ax.set_title(
-        "Identical code, five submissions: the rating converges with games played",
-        fontsize=12.5, color=INK, fontweight="bold", loc="left", pad=26,
-    )
-    ax.annotate(
-        "All five are the same 24,857-byte tarball (SHA-256 acef3750…). "
-        "The two lowest-exposure copies are the two extremes.",
-        xy=(0, 1.045), xycoords="axes fraction", fontsize=9.2, color=INK_2,
-    )
-    fig.tight_layout()
+    ax.set_xlim(0, 345)
+    ax.set_ylim(520, 765)
     path = os.path.join(OUT, "fig-exposure.png")
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -173,8 +183,11 @@ def fig_calibration():
     pred = intercept + slope * x
     r2 = 1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()
 
-    fig, ax = plt.subplots(figsize=(7.6, 4.6), facecolor=SURFACE)
-    _style(ax)
+    fig, ax = _canvas(
+        "Offline strength does not predict ladder score",
+        "Five agents, every pair played 100 games, seats alternated.\n"
+        "The best offline agent ranks 3rd on the ladder; the best ladder agent ranks 4th of 5 offline.",
+    )
 
     xs = np.linspace(-12, 108, 50)
     ax.plot(xs, intercept + slope * xs, color=S2, linewidth=2, zorder=3,
@@ -200,19 +213,11 @@ def fig_calibration():
     ax.set_ylabel("ladder publicScore", fontsize=10, color=INK_2)
     ax.set_xlim(-18, 118)
     ax.set_ylim(630, 990)
-    ax.set_title("Offline strength does not predict ladder score",
-                 fontsize=12.5, color=INK, fontweight="bold", loc="left", pad=26)
-    ax.annotate(
-        "Five agents, every pair played 100 games, seats alternated. The best "
-        "offline agent ranks 3rd on the ladder;\nthe best ladder agent ranks 4th of 5 offline.",
-        xy=(0, 1.025), xycoords="axes fraction", fontsize=9.2, color=INK_2,
-        linespacing=1.4,
-    )
     leg = ax.legend(loc="lower right", frameon=True, fontsize=9,
                     facecolor=SURFACE, edgecolor=GRID)
     for t in leg.get_texts():
         t.set_color(INK_2)
-    fig.tight_layout()
+
     path = os.path.join(OUT, "fig-calibration.png")
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)

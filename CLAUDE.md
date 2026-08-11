@@ -434,9 +434,13 @@ we ever trained scores a fixed action-slot vector. Also unused: `cg.game.
 battle_start` (direct engine driver, in our vendored lib), the live
 `obs_dict["search_begin_input"]`, and a λ-return⊕MCTS-root value target.
 **(6) Night Stretcher (+1556) and Sacred Ash (+924) are the top winner-
-correlated cards in the format** and we run neither — Night Stretcher fixes
-board-thinning AND raises hand size (= our damage stat). Ranked lever list:
-survey §7. **Also: v30-exp is still our live submission and the 2026-07-18
+correlated cards in the format** — Night Stretcher fixes board-thinning AND
+raises hand size (= our damage stat). Ranked lever list: survey §7.
+**CORRECTION 2026-08-11: this bullet used to read "and we run neither." That
+is false — Sacred Ash (#1129) IS in `deck.csv` (line 45), 1 copy. Only Night
+Stretcher (#1097) is absent.** Caught while fact-checking the report draft;
+the error had propagated into the strategy report before being fixed.
+**Also: v30-exp is still our live submission and the 2026-07-18
 revert check never ran.**
 
 **>>> HARD DEADLINE Aug 14: re-ship v29d (submission `54481189` packaging,

@@ -47,6 +47,11 @@ LADDER = {
     "alakazam_v8": 739.7,
 }
 
+# Sham search: calls the search API every turn and DISCARDS the result, so the
+# decision is byte-identical to the pure heuristic (report-log 2026-07-23).
+# (opponent, pure heuristic %, placebo %)
+PLACEBO = [("dragapult", 99.0, 60.0), ("abomasnow", 90.0, 81.7), ("grimmsnarl", 31.0, 40.0)]
+
 
 def _style(ax):
     """Recessive grid and axes; ink-coloured text."""
@@ -60,18 +65,19 @@ def _style(ax):
     ax.tick_params(colors=INK_2, labelsize=9, length=0)
 
 
-def _canvas(title, subtitle):
+def _canvas(title, subtitle, left=0.105):
     """Figure with title/subtitle placed at figure level.
 
     tight_layout does not reserve room for a multi-line annotation above the axes,
     which silently clipped the title and overlapped the subtitle; explicit
-    positioning with reserved top margin is predictable instead.
+    positioning with reserved top margin is predictable instead. `left` widens the
+    gutter for charts with long categorical tick labels.
     """
     fig, ax = plt.subplots(figsize=(8.4, 5.1), facecolor=SURFACE)
-    fig.subplots_adjust(left=0.105, right=0.975, top=0.775, bottom=0.135)
-    fig.text(0.105, 0.955, title, fontsize=13, color=INK,
+    fig.subplots_adjust(left=left, right=0.975, top=0.775, bottom=0.135)
+    fig.text(left, 0.955, title, fontsize=13, color=INK,
              fontweight="bold", ha="left", va="top")
-    fig.text(0.105, 0.885, subtitle, fontsize=9.5, color=INK_2,
+    fig.text(left, 0.885, subtitle, fontsize=9.5, color=INK_2,
              ha="left", va="top", linespacing=1.5)
     _style(ax)
     return fig, ax
@@ -224,14 +230,65 @@ def fig_calibration():
     return path, r2
 
 
+def fig_placebo():
+    """A do-nothing arm moves every matchup toward 50% -- the signature of noise."""
+    fig, ax = _canvas(
+        "A do-nothing search still moves every matchup toward 50%",
+        "The sham arm calls the search API each turn and discards the result, so its move is\n"
+        "identical to the heuristic's. The swing is pure RNG perturbation, not better play.",
+        left=0.135,
+    )
+
+    ys = np.arange(len(PLACEBO))[::-1]
+    height = 0.34
+    for y, (name, base, sham) in zip(ys, PLACEBO):
+        ax.barh(y + height / 2, base, height=height, color=S1, zorder=3,
+                label="pure heuristic" if y == ys[0] else None)
+        ax.barh(y - height / 2, sham, height=height, color=S2, zorder=3,
+                label="sham search (no override)" if y == ys[0] else None)
+        ax.annotate(f"{base:.0f}%", xy=(base, y + height / 2), xytext=(6, 0),
+                    textcoords="offset points", va="center", fontsize=9,
+                    color=INK, fontweight="bold")
+        delta = sham - base
+        ax.annotate(f"{sham:.1f}%   ({delta:+.0f} pts)", xy=(sham, y - height / 2),
+                    xytext=(6, 0), textcoords="offset points", va="center",
+                    fontsize=9, color=INK, fontweight="bold")
+
+    ax.axvline(50, color=INK_MUTED, linewidth=1.4, linestyle=(0, (5, 4)), zorder=4)
+    ax.annotate("50% — a coin flip", xy=(50, ys[0] + 0.52), xytext=(6, 0),
+                textcoords="offset points", fontsize=8.5, color=INK_MUTED, va="bottom")
+
+    ax.set_yticks(ys)
+    ax.set_yticklabels([n for n, _, _ in PLACEBO], fontsize=10, color=INK)
+    ax.set_xlabel("win rate vs opponent (%)", fontsize=10, color=INK_2)
+    ax.set_xlim(0, 122)
+    ax.set_ylim(-0.7, len(PLACEBO) - 0.25)
+    ax.grid(axis="y", visible=False)
+    leg = ax.legend(loc="lower right", frameon=True, fontsize=9,
+                    facecolor=SURFACE, edgecolor=GRID)
+    for t in leg.get_texts():
+        t.set_color(INK_2)
+
+    path = os.path.join(OUT, "fig-placebo.png")
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     p1 = fig_exposure()
     p2, r2 = fig_calibration()
+    p3 = fig_placebo()
     print(f"wrote {p1}")
     print(f"wrote {p2}  (R^2 = {r2:.4f}; report-log states 0.004)")
+    print(f"wrote {p3}")
     assert math.isclose(r2, 0.004, abs_tol=0.002), f"R^2 drifted from the logged value: {r2}"
-    print("OK figures match the logged numbers")
+    # The finding is that the do-nothing arm moves matchups TOWARD 50% in both
+    # directions; assert it so a data edit cannot silently break the claim.
+    for name, base, sham in PLACEBO:
+        assert abs(sham - 50) < abs(base - 50), f"{name} did not move toward 50%"
+    print("OK figures match the logged numbers; placebo moves every matchup toward 50%")
 
 
 if __name__ == "__main__":

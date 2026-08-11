@@ -238,19 +238,20 @@ comparing two public scores without checking exposure is reading noise.
 
 ## 6. Our own agent's consistency [~120 words]
 
-The rubric asks about *our model's* consistency and matchup independence — a different
-question from §5, and one we can answer:
+The rubric asks about *our model's* consistency and its independence from specific
+initial states and matchups — a different question from §5, and one we can answer:
 
 | probe | result |
 |---|---|
-| Repeated identical-config A/Bs (n=400, seats alternated) | 50.2%, 50.7%, 51.5% — no drift |
-| 8-anchor gauntlet, per-matchup | 93–99% across seven anchors; **one** at 33.9% |
-| Seat dependence | balanced by construction; every A/B alternates seats |
+| Same agent, two independent 8-anchor gauntlet runs (200 games/anchor) | gElo **575 → 568**, Δ7 on a scale where random scores 5 |
+| Going first vs going second, n=400 | 104–96 as P1, 99–101 as P2 — no seat asymmetry |
+| Per-matchup spread across 8 anchors | 93–99% on seven; **one outlier at 33.9%** |
 
-We report the outlier rather than the average: one archetype (Grimmsnarl, Punk Up into
-our uniformly Dark-weak line) beats us **~75%**, and a scripted counter-bot for it beats
-our champion 57.5%. That is the honest limit of the deck's matchup independence, and it
-is a deck-construction weakness we never fixed.
+We report the outlier rather than the average. One archetype (Grimmsnarl — Punk Up
+instant setup into our uniformly Dark-weak line) beats us **~75%**, and a scripted
+counter-bot we wrote for it beats our champion 57.5%. That is the honest limit of this
+deck's matchup independence: a single-attacker line with one Weakness is *structurally*
+exposed, and no amount of piloting fixes it. We never addressed it.
 
 ---
 

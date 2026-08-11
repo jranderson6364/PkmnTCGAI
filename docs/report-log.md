@@ -12,6 +12,80 @@ high-power search-vs-heuristic test on the ladder reads −25.8. See the top ent
 
 ---
 
+## 2026-08-11 — Report assembly: adversarial review panel finds six factual errors of ours, and turns the exposure null into a power model
+
+**Why this entry exists.** The submission draft (`docs/strategy-report-submission.md`,
+2,000-word cap) was reviewed by two rounds of independent adversarial reviewers with
+deliberately conflicting mandates (ML methodologist / Pokémon domain judge / judged-track
+strategist / dissenter; then a fact-checker, a cold hostile reviewer, and a rubric
+scorer). Recording it because the errors found were *ours*, several were in numbers this
+log itself supplied, and the process is §5 report material in its own right.
+
+**Errors found and fixed (all in the draft, several traceable to this log or CLAUDE.md):**
+
+| error | correct value |
+|---|---|
+| "+194.8 sits entirely inside the 153-point spread" | arithmetically false, 194.8 > 153 — replaced with a sampling-distribution argument |
+| Deck bake-off "spread 1,010" | 1010 vs 577 → spread **433** |
+| "opponent needs six KOs where we need three or four" | wrong both ways (we run 1 Fezandipiti ex; 3-prize Megas need 2 KOs) — replaced with measured prize-trade efficiency 2.35 |
+| Φ v4 "best state eval (0.650)" | best is Φ v4-**MLP at 0.675**; 0.650 is the linear fit |
+| "Night Stretcher and Sacred Ash … we run neither" (**from CLAUDE.md**) | **Sacred Ash #1129 IS in `deck.csv`** (line 45). Only Night Stretcher absent. CLAUDE.md corrected at source |
+| §6 "repeated identical-config A/Bs: 50.2%, 50.7%, 51.5%" | **three different experiments** (v28-vs-v25c, v26 Phase C gate, v30-exp rescue mirror), not repeats — a manufactured stability probe, exactly the error class this report indicts |
+
+**The substantive upgrade — a power model replaces the null.** The 2026-08-11 entry
+below concluded "the search adds nothing detectable." A reviewer showed that phrasing
+commits a *new* inferential error while congratulating us for catching an old one:
+n=311 is our *highest-exposure* read, not a high-powered one, and "not detectable" is
+not "not there." Rebuilt as `tools/ladder_power.py`, which derives the noise model from
+the five byte-identical ships:
+
+| quantity | value |
+|---|---|
+| σ̂ from the three ≥173-game identical ships | **38.9** |
+| SE of a difference between two reads | **55.0** |
+| 95% CI on a difference | **±107.7** |
+| **Minimum detectable effect @ 80% power** | **≈154 points** |
+
+Re-tested against the matching regime, **both** search pairs are consistent with zero:
+placeholder +194.8 at ~40 games/side is **1.27 SE, p ≈ 0.20**; belief −25.8 at ~310
+games/side is **0.47 SE, p ≈ 0.64**. (σ̂ from the two low-exposure ships is 108.2 — from
+two points, nearly uninformative, and stated as such.)
+
+**This makes the thesis survivable rather than self-refuting.** A reviewer's sharpest
+attack: our own ±76 band is tight enough to resolve the ~180-point gap to a *free public
+fork of our own deck*, so measurement was never the binding constraint — we simply
+dislike the verdict. That lands against the old phrasing. The corrected claim does not:
+**noise was binding at the scale of the improvements we could engineer (~25 points),
+never at the scale of the gap to the leaders (~550, or 3.6× the MDE).** The gap is real,
+measurable, and we did not close it.
+
+**Two structural findings about the draft, both acted on.** (1) Three of four reviewers
+independently flagged that the report described nine methods we did *not* build and
+nothing we *did* — there was no section on the shipped agent. Added, with every feature
+verified present in `main.py` first. (2) §5 was claiming the rubric's *consistency* and
+*matchup-independence* bullets while actually measuring the **evaluator's** consistency,
+not the model's. §6 now answers what was asked, using genuine repeat-measurement data:
+the same agent re-gauntleted at gElo **575 → 568** (Δ7), seat split 104–96 / 99–101 (no
+asymmetry), per-matchup 93–99% on seven anchors with **one outlier at 33.9%**.
+
+**Verified-good claims** (checked independently, not taken on trust): the ACAN
+placebo-corrected edge **+6.3 ± 8.4pp** propagates correctly from 59.5%±6.8 and the
+53.2%±4.9 mirror floor, and spans zero; the withdrawn "+9.0pp endgame search" correctly
+restates the logged 59.0%; FIG-calibration's R² recomputes to **0.0041** from
+`round_robin_matrix.csv` via Bradley-Terry against the logged 0.004.
+
+**Artifacts added:** `tools/ladder_power.py` (noise model + MDE), `tools/wordcount.py`
+(per-section budget vs the cap), `tools/make_report_figures.py` → `docs/figures/`
+(FIG-exposure, FIG-placebo, FIG-calibration; the placebo script *asserts* that every
+matchup moves toward 50%, so a data edit cannot silently break the claim).
+
+**Report relevance.** The MDE is now the report's central number and the most reusable
+thing the project produced. The error table above is also material: a report whose thesis
+is measurement rigor was itself carrying six quantitative errors until adversarially
+reviewed, which is the strongest available argument for adversarial review as a step.
+
+---
+
 ## 2026-08-11 — `publicScore` converges with game exposure: the noise band is an artifact, "776.2" is not defensible, and the search-is-a-ladder-lever claim is FALSIFIED
 
 **Context.** First session in 16 days (last commit 2026-07-26). The 2026-07-26 entry

@@ -270,7 +270,7 @@ Length: `python tools/wordcount.py`. Full argument: `docs/strategy-report.md`.
 
 | attachment | contents |
 |---|---|
-| Public notebook | the ablation table, every gate + kill rule, the placebo harness, `tools/ladder_power.py` |
+| Public notebook | `notebooks/ptcg-evaluation-instruments.ipynb` — reproduces the power model, the placebo control and the R²=0.004 calibration from inlined data, standalone |
 | GitHub repo | `docs/report-log.md` — every experiment dated, with pre-registrations and retractions |
 | Media gallery | FIG-graveyard, FIG-placebo, FIG-exposure, FIG-calibration (all built by `tools/make_report_figures.py`) |
 

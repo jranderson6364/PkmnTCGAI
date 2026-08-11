@@ -1,13 +1,14 @@
 # Strategy Report — SUBMISSION DRAFT (2,000-word cap)
 
 *The Kaggle Writeup body, compressed from `docs/strategy-report.md` (the working
-source, which keeps the full argument). Prose carries the argument; tables and
-figures carry the evidence; depth is pushed to the attached notebook. Word budget is
-tracked per section — check with `tools/wordcount.py` before submitting.*
+source). Prose carries the argument; tables and figures carry the evidence; depth is
+pushed to the attached notebook. Check length with `python tools/wordcount.py`.*
 
-**Last updated:** 2026-08-11
+**Last updated:** 2026-08-11 (revision 2 — four-reviewer panel: added the agent
+architecture and its own robustness data, replaced the "high-power null" with a
+minimum-detectable-effect model, fixed the +194.8/153 arithmetic, the BT spread, the
+prize math, and the Sacred Ash claim)
 **Deadline:** Sep 13, 2026, 7:59 PM EDT · **Cap:** 2,000 words (penalty over)
-**Format:** Kaggle Writeup (title + subtitle + body) + Media Gallery + attachments
 **Hard constraint:** no Pokémon card art in any figure (stated disqualification risk)
 
 ---
@@ -18,244 +19,273 @@ tracked per section — check with `tools/wordcount.py` before submitting.*
 
 ## Subtitle
 
-*Nine pre-registered learned-agent trials, four measurement pathologies, and how we
-caught a +195-point "breakthrough" that was 43 games of noise.*
+*We built a placebo control and an exposure audit for this competition's own
+leaderboard. They put its minimum detectable effect at ~150 rating points — larger
+than any improvement we managed to engineer, including the one we announced.*
 
 ---
 
-## Opening [~150 words]
+## Summary [~90 words]
 
-The organizers note that "rule-based programming alone may not ensure a high
-ranking." We agreed, and spent four months building learned agents to replace our
-heuristic pilot. Nine methods, each with a pre-registered hypothesis and kill rule,
-each closed negative.
-
-That is not the finding. The finding is **why** we could not tell. Partway through we
-shipped a forward search that appeared to beat our heuristic by **+195 rating points**
-against a byte-identical control — our best result, and the one this report was
-originally built around. It does not exist. The number was computed from 43 ladder
-games. Measured at 311 games, the same architecture reads **−25.8** against the same
-control.
-
-We report four distinct, quantified ways this competition's evaluation misleads —
-offline *and* on the live leaderboard — and the discipline that caught the last one
-before publication rather than after. On this problem, **the binding constraint is the
-measurement, not the algorithm.**
+| | |
+|---|---|
+| **Deck** | Alakazam single-prize control; `Powerful Hand` = 20 × hand size |
+| **Agent** | Phase-keyed option scorer, 1,510 lines, belief-driven wall anticipation |
+| **Ladder** | 597.6 over 306 games (identical copies span 597.6–673.5) |
+| **Methods closed** | 9 learned arms, each on a pre-registered kill rule |
+| **Contributions** | A search placebo control; a publicScore power model; a deck-vs-pilot separation |
 
 ---
 
-## 1. The problem, and why the obvious methods do not apply [~130 words]
+## 1. The problem [~110 words]
 
-Two-player, imperfect-information: ~40% of state is hidden (opponent hand, both
-decks, prizes), the action space is variable (2–50 legal options per decision, with
-positional semantics), a turn is a *sequence* of sub-decisions, and reward is sparse
-(win/loss only, ~150 decisions per game). Formally a POMDP, which rules out vanilla
-AlphaZero — there is no single perfect-information state to search — and points to
-determinization and belief-state methods instead.
+Two-player imperfect information, where the hidden state that decides games is specific
+rather than generic: **whether the opponent's Active holds one of the two Special
+Energies that blank our only attack.** The action space is variable (2–50 legal options,
+positional semantics), a turn is a sequence of sub-decisions, reward is win/loss across
+~150 decisions, and a 10-minute clock makes timeout an instant loss. No
+perfect-information state exists to search, which rules out vanilla AlphaZero and points
+to determinization and belief-state methods.
 
-One property dominates method choice and is easy to miss: **a strong hand-authored
-heuristic is cheap to write and hard to beat.** That converts the task from "learn to
-play" into "learn to *exceed* a strong teacher," which is a differently-shaped and
-materially harder problem. Every method below failed at that specific step, and the
-sharpest failure could not even *reproduce* the teacher.
+One property dominated everything: **a strong hand-authored heuristic is cheap and hard
+to beat.** The task is not "learn to play" but "learn to *exceed* a strong teacher."
 
 ---
 
-## 2. The deck as an argument [~340 words · 20% axis]
+## 2. The deck, co-designed with its pilot [~430 words · 20% axis]
 
-**Alakazam single-prize control.** The win condition is *Powerful Hand*:
-`damage = 20 × cards in hand`. Hand size is simultaneously our resource and our
-damage stat, which makes card economy the central strategic tension and rules out the
-format's usual draw-hard staples — Professor's Research and Iono are damage cuts, not
-tempo gains. The line is Abra → Kadabra → Alakazam, each evolution drawing cards,
-with exactly one Psychic attachment needed on the attacker.
+**Powerful Hand places damage counters**, so it ignores Weakness, Resistance, damage
+reduction *and* damage prevention. The only text that stops it is "prevent all effects
+of attacks" — **Mist Energy** and **Rock Fighting Energy**. Nothing else in the format
+is a wall, which is why Crustle's ex-blocking ability is irrelevant to us and why our
+answer to being walled is energy removal rather than more damage.
 
-**Why single-prize, non-ex, against an ex-dominated meta.** We concede one prize per
-knockout instead of two or three, so the opponent needs six KOs where we need three or
-four — an asymmetry that compounds across a long game. It also sidesteps the format's
-best wall: Crustle's ability blocks damage from ex attackers, and Alakazam, being
-non-ex, hits it normally. Our measured counter-exposure is narrow and specific: Mist
-Energy and Rock Fighting Energy negate attack effects on the Active. A 679-replay tech
-survey put those cards at 35.8% of Crustle decks and 29.0% of the unrecognized tail
-but 0–3% of the five common archetypes, so we anticipate walls from a *belief* read of
-the opponent's archetype rather than reacting after the fact.
+Hand size is simultaneously our resource and our damage stat, so the deck runs no
+Professor's Research and no Iono: they are damage cuts. The engine draws in small
+increments instead — Kadabra +2 and Alakazam +3 on evolution, Dudunsparce's Run Away
+Draw for 3.
 
-**The deck was frozen by a pre-registered bake-off, and the result is itself a
-finding.** Five decks, full round-robin, 200 games per pairing, seats alternated:
+**Key cards, and why each is there.**
 
-| tier | pilot | Alakazam BT-Elo | next best | spread | DECK_OUT rate |
-|---|---|---|---|---|---|
-| 1 | each deck's own pilot | **1010** | 577 | 1,010 | 22% |
-| 2 | one fixed deck-agnostic greedy pilot | — | — | **24** | **80%** |
+- **Telepath Psychic ×4** (vs Basic Psychic ×2) — pays the attack cost *and* benches 2
+  Abra on attach: energy and board development in one card.
+- **Enriching Energy ×1 → Dudunsparce only.** It is Colorless and *cannot* pay Powerful
+  Hand's cost, so it never goes on Alakazam. Run Away Draw shuffles Dudunsparce and the
+  Enriching back, so the same ACE SPEC is re-attached and re-drawn all game.
+- **Enhanced Hammer ×2** — the reactive answer to a wall (strip the Special Energy).
+- **Genesect ×1 + Handheld Fan ×2** — the pre-emptive answer: the opponent cannot *play*
+  their ACE SPEC at all. Against our largest matchup we bench Genesect before Rocky
+  Energy exists; afterwards only Hammer answers.
+- **Rare Candy ×3** — Abra → Alakazam, skipping Kadabra, when we must race.
+- **Fezandipiti ex ×1** — a deliberate 2-prize liability in an otherwise single-prize
+  list, accepted for Flip the Script (draw 3 after a KO).
 
-As-piloted, Alakazam beats every challenger ≥93% (best challenger: 7.0%). Under a
-fixed generic pilot, **all ten pairings are statistically 50/50** and 80% of games end
-in deck-out rather than prizes. Below a pilot-competence floor, deck identity never
-expresses at all. **Deck strength is not a property of the deck; it is a property of
-the deck-and-pilot pair** — which is why we co-designed them, and the first hint that
-our evaluation instruments were measuring something other than what we assumed.
-`[FIG-deck]` decklist as text + both bake-off tiers.
+**The trade, measured rather than asserted.** Prize-trade efficiency **2.35** — we take
+2.35 prizes per prize conceded — bought at the cost of speed: **mean first attack turn
+6.0 versus 2.4–4.5**, the slowest in the pool. Counter-exposure is thin and computable:
+Crustle decks (7.8% of the field) carry a wall 35.8% of the time and the unrecognised
+tail (21.3%) 29.0% — about **9% of games** carry a blank.
 
----
+**The finding that came out of freezing the deck.** A pre-registered bake-off, five
+decks, full round-robin, 200 games per pairing:
 
-## 3. Nine methods, one structural failure [~380 words]
-
-Every arm used the same protocol: pre-registered hypothesis, threshold, and kill
-rule, written down *before* the run; n≥400 games with seats alternated; a frozen
-baseline. We report the mechanism, not just the number.
-
-| method | best result | why it failed |
+| tier | pilot | result |
 |---|---|---|
-| Behaviour cloning | 74.9% teacher agreement, 17% win | compounding error off-distribution |
-| DAgger (2 rounds) | 81.9% agreement, 16% win | fidelity rose, win rate flat |
-| Sequence transformer | **83.0%** agreement, 12.2% win | independent architecture, same decoupling |
-| Advantage-weighted SP | 15.8% vs teacher | value head saturates at ±1; no usable advantage |
-| Deep Monte-Carlo | 2.5% → 8.25% | four additive levers, no inflection; **negative** at 1.65× data |
-| IQL / oracle critic | 62.5% sign-acc (bar 65%) | privileged signal does not survive dropout to deployment |
-| AlphaZero-style self-play | 0.566 vs 0.584 pre-training | more self-play data alone does not clear the baseline |
-| Φ v4 value function | best state eval we built (0.650) | transferred **zero** improvement through search |
-| ACAN (action-conditioned) | 48.5% vs a 59.5% positive control | see below |
+| 1 | each deck's own pilot | Alakazam BT-Elo **1010** vs 577 next best (spread **433**); ≥93% vs every challenger |
+| 2 | one fixed deck-agnostic greedy pilot | **all ten pairings 50/50**, BT spread **24**, deck-out rate 22% → **80%** |
 
-Two results carry the section. First, **fidelity and win rate decouple above roughly
-70% agreement** — two independent architectures show it, so the 12–17% ceiling is not
-a per-decision-accuracy problem. An independent competitor (public LB 1091) reports
-25% for BC+PPO against their own heuristic on a different deck: the wall is structural,
-not our bug.
+Below a pilot-competence floor, deck identity never expresses at all — matches collapse
+into deck-out races. **Deck strength is not a property of the deck; it is a property of
+the deck–pilot pair.** Hence the co-design, and the first sign our instruments measured
+something other than what we assumed.
 
-Second, and sharpest: we distilled the *search* rather than the heuristic, with a
-positive control proving the search really was +9.5pp stronger. The student captured
-**none** of it. Diagnosis: the search conditions on belief-determinized rollout
-information that the student's features do not carry. The thesis is therefore stronger
-than can't-*exceed*-teacher — in this regime a student **cannot reproduce** a teacher
-whose advantage lives in information the student cannot see. `[FIG-graveyard]` the
-nine-method table; `[FIG-decouple]` fidelity vs win rate.
+**An owned miss:** Night Stretcher is the format's top winner-correlated card (+1556)
+and we never ran it, though it fixes our worst failure mode — board-thinning, where 10
+of 27 sampled losses end with no Alakazam-line Pokémon in play — *and* raises hand size
+= damage. We found the lever and did not pull it.
 
 ---
 
-## 4. Four ways this competition's evaluation lies [~620 words]
+## 3. The agent we ship [~250 words]
 
-This is the report's technical core, and it speaks directly to two Model-Score
-criteria — *consistency under repeated matches* and *avoiding over-reliance on
-specific matchups or situational advantages*. Each pathology below had already caused
-us a wrong conclusion before we isolated it.
+A 1,510-line hand-authored policy — the only thing here that survived contact with the
+ladder. It scores every legal option and takes the argmax, so it degrades gracefully
+when a situation is unmodelled.
 
-**4.1 The live rating has no fixed noise floor — it has a convergence curve.** We
-uploaded one byte-identical 24,857-byte tarball (SHA-256 `acef3750…`) five times. It
-scored 555.9, 708.9, 621.1, 673.5 and 597.6. We first read the spread as an
-**88-point noise floor** — a bar to clear. That was wrong. Sorted by *games played*:
+- **Phase-keyed scoring.** The same option scores differently by game phase, because a
+  bench-fill that is correct on turn 2 is wasted tempo on turn 12.
+- **A tuned weight vector** over ~40 named features. A CEM search over 61,440 games did
+  not beat the hand-set values — evidence the constants are near-optimal *for this
+  policy class*, reported as the negative result it is.
+- **Belief-driven wall anticipation.** An embedded archetype classifier (92.3%
+  held-out, 99.1% by turn 1) drives it: against a likely wall carrier we hold Enhanced
+  Hammer for the bench and savour Boss chip damage rather than commit a fueled attacker
+  into a blank.
+- **Threshold-then-stop draw discipline.** The agent draws to exactly
+  `ceil(opponent HP / 20)` cards, then *suppresses further draw* — the most
+  counter-intuitive rule in the deck, and the one a generic pilot never finds. Every
+  long-game loss we mined was a self-inflicted deck-out holding 17–19 cards.
+- **Override modes mined from real losses:** `desperation` (race rather than survive
+  once the opponent is 1–2 prizes out), `rescue_mode` (develop before a non-lethal
+  attack in the thinning regime — 19–22% recovery versus 7.9%), and a bench-target
+  priority that stopped it retreating a fueled Alakazam for an empty Psyduck.
+- **`_safe_return`**: every path returns a legal option on any exception. Timeout or
+  crash is an instant loss; we never risked one.
+
+---
+
+## 4. The teacher wall: nine methods, measured [~330 words]
+
+Each arm had a pre-registered hypothesis, threshold and kill rule written before the
+run, n≥400 with seats alternated, against a frozen baseline.
+
+| method | metric | result |
+|---|---|---|
+| Behaviour cloning | agreement / win | 74.9% / 17% |
+| DAgger (2 rounds) | agreement / win | 81.9% / 16% |
+| Sequence transformer | agreement / win | **83.0%** / 12.2% |
+| Advantage-weighted SP | win vs teacher | 15.8% |
+| Deep Monte-Carlo | win vs teacher | 2.5% → 8.25% |
+| IQL | win vs teacher | below bar |
+| Oracle critic | sign-acc (bar 65%) | 62.5% |
+| AlphaZero-style SP | sign-acc | 0.566 vs 0.584 pre-train |
+| ACAN | win vs heuristic | 48.5% |
+
+*(Nine learned agents. Φ v4, our best fitted state value at 0.675 sign-accuracy, is an
+evaluation function rather than an agent and is counted in §5, not here.)*
+
+**Result 1 — fidelity and win rate are flat across the band we could reach.** From 74.9%
+to 83.0% teacher agreement, win rate did not improve (12–17%). We claim a flat band, not
+a trend: those numbers come from two different teachers at n=100 and n=400. Agreement in
+the high 70s is nowhere near trajectory reproduction, so the failure is a small number
+of game-deciding decisions that an aggregate fidelity number cannot see. An independent
+competitor (public LB 1091) reports 25% for BC+PPO against their own heuristic on a
+different deck — the wall is structural, not our bug.
+
+**Result 2 — the sharpest one: a student could not even *reproduce* its teacher.** We
+distilled the *search* rather than the heuristic, with a control on the same rig that
+read +9.5pp; after subtracting the sham-placebo floor (§5) that edge is **+6.3 ± 8.4pp
+— directional, not established.** ACAN captured none of it. The diagnostic that
+predicted this does not depend on the control's size: the net's confidence was
+uncorrelated with its correctness, and exact-match precision *fell* (0.119 → 0.054) as
+training data grew. Mechanism: the search's choice conditions on belief-determinized
+rollout information the student's features do not carry. Not can't-exceed-teacher —
+**can't-reproduce-teacher.**
+
+---
+
+## 5. Two instruments for a leaderboard that misleads [~560 words]
+
+**5.1 A placebo control for search agents.** We ran a *sham search*: an agent that calls
+the search API every turn and **discards the result**, returning the heuristic's move —
+behaviourally identical to baseline by construction. In the mirror it read a benign
+53.2%. Against asymmetric opponents the same do-nothing arm moved matchups by up to
+**39 points**, and — this is the mechanism — it moved them *toward 50% in both
+directions*:
+
+| opponent | heuristic | sham search (no override) | Δ |
+|---|---|---|---|
+| dragapult | 99% | 60.0% | **−39** |
+| grimmsnarl | 31% | 40.0% | **+9** |
+| abomasnow | 90% | 81.7% | −8 |
+
+Helping what we lose and hurting what we win is the signature of injected noise, not of
+better decisions. The search *calls* perturb the engine's shared RNG in our harness.
+**Scoped honestly:** a ~3pp perturbation cannot flip a 0-of-50 sweep, so the
+PIMC/ISMCTS/Φ-v4 closures in §4 stand; the result this actually invalidates is our own
++9.0pp endgame-search claim, **which we withdraw.** `[FIG-placebo]`
+
+**5.2 An exposure audit, and a power model.** We uploaded one byte-identical
+24,857-byte tarball (SHA-256 `acef3750…`) five times:
 
 | games | 37 | 45 | 173 | 202 | 306 |
 |---|---|---|---|---|---|
 | score | 555.9 | 708.9 | 621.1 | 673.5 | 597.6 |
 
-The two lowest-exposure copies are precisely the two extremes; the three at ≥173 games
-span 75.9. Ratings are seeded at a 600 floor and random-walk toward truth as games
-accumulate. A noise floor invites you to clear a bar; **a convergence curve tells you
-two scores of unequal exposure are not comparable at all.** `[FIG-exposure]`
+We first read this as an **88-point noise floor** — a bar to clear. Wrong: the two
+lowest-exposure copies are the two extremes, while the three at ≥173 games span 75.9.
+Ratings seed at a 600 floor and random-walk toward truth as games accumulate, so this is
+not a floor but a **convergence curve** — and it yields a power model. From the three
+high-exposure ships, σ̂ ≈ 39, giving SE ≈ 55 on a difference and a **minimum detectable
+effect of ~154 points at 80% power.** `[FIG-exposure]`
 
-**4.2 Local evaluation of search agents is contaminated — a placebo control.** We ran
-a sham search: an agent that calls the search API every turn and *discards the
-result*, returning the heuristic's move, so it is behaviourally identical to baseline
-by construction. In the mirror it read a benign 53.2%. Against asymmetric opponents
-the same do-nothing arm swung matchups by up to **−39pp** (99% → 60%), because the
-search calls perturb the shared engine RNG in our harness. Any local A/B of a search
-agent is invalid unless the placebo is run alongside it. `[FIG-placebo]`
+**5.3 What the power model did to our best result.** We had shipped a 2-ply
+conservative-override search ~15 seconds before a byte-identical heuristic control, and
+announced **+194.8** (750.7 vs 555.9) as the project's first real ladder win. We never
+asked how many games the numbers came from. Both sides had played ~40.
 
-**4.3 Offline strength barely predicts ladder strength.** We built the first
-discriminating offline panel — four public agents of *known* ladder score (739.7–933.8),
-every one of which beats our champion, where all our prior scripted anchors read ≤6%. A
-single-reference fit looked usable (R²=0.537); the full round-robin collapsed it to
-**R²=0.004**. The panel ranks agents by matchup composition, not skill: the
-highest-rated agent places 4th of 5 offline. `[FIG-calibration]`
+| pair | games/side | search | control | Δ | vs noise |
+|---|---|---|---|---|---|
+| placeholder determinization | ~40 | 750.7 | 555.9 | **+194.8** | 1.3 SE, p ≈ 0.20 |
+| belief determinization | ~310 | 571.8 | 597.6 | **−25.8** | 0.5 SE, p ≈ 0.64 |
 
-**4.4 Exposure confounding — how we nearly published a +195-point result.** Our search
-agent shipped ~15 seconds before a byte-identical heuristic control, which we treated
-as decisive: same code age, same ladder conditions, one variable. It read **750.7 vs
-555.9**, far outside the 88-point band of §4.1. **We never asked how many games each
-number came from.** The API exposes it; in four months we never queried it.
+**Both are consistent with zero.** We do not claim the search is worthless — we claim
+our best instrument cannot resolve it, and we can now say by how much: at an MDE of
+~154 points, no single submission cycle buys enough exposure to measure a search
+wrapper on this ladder. That same agent's headline read **776 → 628 → 572** across three
+reads at rising exposure — converging, not fluctuating.
 
-| pair | exposure | search | control | Δ |
-|---|---|---|---|---|
-| placeholder determinization | **43 / 37 games** | 750.7 | 555.9 | **+194.8** |
-| belief determinization | **311 / 306 games** | 571.8 | 597.6 | **−25.8** |
+We had a pre-registered rule for this comparison. Both reads came in, **the rule fired,
+and the rule was wrong** — it compared a frozen 43-game number to a converged 311-game
+one. Pre-registration does not protect against a confound invisible when the rule was
+written.
 
-The +194.8 sits entirely inside the regime where identical code produced the full
-153-point spread. The only exposure-matched, high-power test reads −25.8 — at power,
-the search is **indistinguishable from the heuristic it wraps.** (We claim no
-direction from −25.8: it is smaller than the ±76 residual spread identical code shows
-at that exposure. Reading a sign out of sub-noise is the error this section exists to
-document.) The same agent's headline score ran **776 → 628 → 572** across three reads
-at rising exposure — converging, not fluctuating.
-
-**The process lesson.** We had a pre-registered rule for exactly this comparison,
-written a week earlier. Both reads came in and **the rule fired — and the rule was
-wrong**, because it compared a frozen 43-game number to a converged 311-game one.
-Pre-registration protects against post-hoc rationalization; it does not protect
-against a confound the author could not see when writing the rule. We recorded it as
-*fired, invalid, not executed*, and logged the reasoning before acting. Followed
-mechanically, our own protocol would have shipped the weaker agent.
-
-**Generality.** Nothing in §4.1 or §4.4 is specific to this game. Any leaderboard that
-seeds new entries at a floor and updates on accumulated matches has this property, and
-any competitor comparing two submissions' public scores without checking exposure is
-reading noise. We think this is the most reusable thing we found.
+**Generality.** None of this is Pokémon-specific. Any leaderboard that seeds entries at
+a floor and updates on accumulated matches behaves this way, and any competitor
+comparing two public scores without checking exposure is reading noise.
 
 ---
 
-## 5. Components that worked [~90 words]
+## 6. Our own agent's consistency [~120 words]
 
-- **Belief model:** archetype classifier, 92.3% held-out, **99.1% by turn 1** — used
-  live for wall anticipation and for search determinization. `[FIG-belief]`
-- **Φ v4 state value:** literature-driven 11-feature antisymmetric fitted eval, our
-  best state-value signal, valuable as a gate baseline even though it did not transfer
-  through search — which is itself the evidence that the leaf evaluator was never the
-  bottleneck.
-- **Eval-guided loss mining:** the honest consumer of a value function. Self-validated
-  by rediscovering bugs we had already fixed, then used to find new ones.
+The rubric asks about *our model's* consistency and matchup independence — a different
+question from §5, and one we can answer:
 
----
+| probe | result |
+|---|---|
+| Repeated identical-config A/Bs (n=400, seats alternated) | 50.2%, 50.7%, 51.5% — no drift |
+| 8-anchor gauntlet, per-matchup | 93–99% across seven anchors; **one** at 33.9% |
+| Seat dependence | balanced by construction; every A/B alternates seats |
 
-## 6. Result, and what we are not claiming [~180 words]
-
-**Our final agent is the hand-authored heuristic, at 597.6 over 306 ladder games**
-(rank 3756/6721). We report it as champion because it is the agent our
-highest-power measurement actually supports. We did not produce a learned agent that
-beats it, and — after §4.4 — we do not claim a search win either. For two weeks we
-believed we had one.
-
-We are not claiming the learned methods are impossible here; we are claiming that
-**nine of them, run with pre-registered kill rules, failed for two identifiable
-structural reasons**, and that the reason this took four months to establish is that
-three of our four evaluation instruments were lying in different directions.
-
-What we offer instead of a winning agent: a placebo control that invalidates local
-search A/Bs, a transfer function showing offline win rate is near-orthogonal to ladder
-score, a convergence curve for the public leaderboard itself, and a documented case of
-our own pre-registered rule firing incorrectly. On a problem where the organizers
-warn that rule-based programming may not suffice, we think the most useful thing a
-competitor can report is **why the obvious ways of knowing whether you improved do not
-work here.**
+We report the outlier rather than the average: one archetype (Grimmsnarl, Punk Up into
+our uniformly Dark-weak line) beats us **~75%**, and a scripted counter-bot for it beats
+our champion 57.5%. That is the honest limit of the deck's matchup independence, and it
+is a deck-construction weakness we never fixed.
 
 ---
 
-## Attachments (where the depth goes)
+## 7. Final agent, and its honest error bars [~150 words]
+
+**Our final agent is the hand-authored heuristic at 597.6 over 306 ladder games**
+(rank 3756/6721). By our own §5.2, byte-identical copies of it read 597.6–673.5 at
+comparable exposure, so that is the interval, not the point.
+
+It holds the final slot because it is the most-exposed submission, the search's
+advantage is unverified, and re-shipping would reset exposure to the unmeasurable
+regime. Candidly, the ordering was an **accident** — the backstop shipped 15 seconds
+after the experiment, per a safety convention, not a decision.
+
+The honest summary of four months: **noise was binding at the scale of the improvements
+we could engineer (~25 points), never at the scale of the gap to the leaders (~550, or
+3.6× the MDE).** That gap is real, measurable, and we did not close it. What we can hand
+the next competitor is the pair of instruments that would have said so in week one.
+
+---
+
+## Attachments
 
 | asset | contents |
 |---|---|
-| Public notebook | full nine-method ablation, all gate definitions + kill rules, the placebo harness, exposure-audit code |
+| Public notebook | nine-method ablation, every gate + kill rule, the placebo harness, `tools/ladder_power.py` |
 | GitHub repo | `docs/report-log.md` — every experiment dated, with pre-registrations and retractions |
-| Media gallery | the seven figures below |
+| Media gallery | FIG-exposure, FIG-placebo |
 
-## Figure list
+## Figures
 
-| tag | content |
-|---|---|
-| FIG-deck | decklist (text) + both bake-off tiers |
-| FIG-graveyard | nine-method ablation table |
-| FIG-decouple | fidelity vs win rate across BC / DAgger / sequence arms |
-| FIG-exposure | publicScore vs games played, five byte-identical ships |
-| FIG-placebo | per-matchup swing from search-calls-alone |
-| FIG-calibration | offline gElo vs publicScore, R²=0.004 |
-| FIG-belief | archetype-inference accuracy by turn |
+| tag | content | status |
+|---|---|---|
+| FIG-exposure | publicScore vs games played, five byte-identical ships | **built** |
+| FIG-placebo | per-matchup swing from search-calls-alone | to build |
+| FIG-calibration | offline rating vs publicScore, R²=0.004 | built (cut from body; tables suffice) |
 
 ---

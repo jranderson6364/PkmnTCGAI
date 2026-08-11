@@ -84,16 +84,34 @@ challengers; tier 2: pilot floor flattens everything — see report-log).
 **Current agent:** **v33-twoply-belief** (submission `54939465`, shipped
 2026-07-24, `COMPLETE`) — a 2-ply belief-determinized minimax **override**
 search wrapping the v30(+v31) heuristic, with a v29d backstop (`54939468`)
-in the other counting slot. **Search is the one confirmed ladder lever this
-project has found:** v32-placeholder twoply reads **750.7**, above the
-entire identical-code v29d noise band (555.9–708.9 across five copies).
-**Two live caveats, both logged 2026-07-26 — read `docs/report-log.md`
-2026-07-26 entries before trusting any number here:** (1) v33-belief's
-"776.2, highest in project history" was a *single read*; a 2026-07-26 read
-puts it at **628.0**, inside the v29d noise band, while v32-placeholder
-holds 750.7 across two reads — a second read ≥6h apart is pre-registered,
-and if v33 stays ≥50 below v32, re-ship v32's package
-(`training/twoply_submission/`). (2) The v31 `opp_tank_unreachable` edit
+in the other counting slot. **The v29d backstop is the more recent of the
+pair and is what the leaderboard scores us on (597.6, rank 3756/6721 as of
+2026-08-11). Do not re-ship — see below.**
+
+**>>> READ `docs/report-log.md` 2026-08-11 (top entry) BEFORE TRUSTING ANY
+LADDER NUMBER IN THIS FILE.** Episode counts
+(`kaggle competitions episodes <id>`) revealed that `publicScore` **converges
+with game exposure** — it starts at the 600.0 floor and random-walks toward
+truth as games accumulate, and displaced (non-counting) submissions stop
+playing and freeze. Consequences, all logged 2026-08-11:
+- **"Search is the one confirmed ladder lever" is RETRACTED.** It rested on
+  v32-placeholder's 750.7, which is a **43-game** read. The only
+  exposure-matched, high-power test — v33-belief 571.8 (n=311) vs its
+  same-minute v29d backstop 597.6 (n=306) — reads **−25.8**, i.e. the 2-ply
+  override search adds nothing detectable on the ladder.
+- **"776.2, highest in project history" is RETRACTED.** v33-belief went
+  776.2 → 628.0 → **571.8** at rising exposure. The defensible figure is
+  **571.8 at n=311**, the highest-exposure read in project history.
+- **The "153-point identical-code noise band" is an exposure artifact.** The
+  two lowest-exposure v29d copies (37, 45 games) ARE the two extremes
+  (555.9, 708.9); the three at ≥173 games span only 75.9 (597.6–673.5).
+- **The 2026-07-26 "re-ship v32" rule FIRED and is INVALID** (it compares a
+  frozen 43-game number to a converged 311-game one). Not executed. Aug 14
+  action is **VERIFY** that 54939468 (v29d) is still the most recent
+  COMPLETE submission — **not** re-ship, since a fresh ship resets exposure
+  to zero with ~5 days left.
+
+**One further live caveat, logged 2026-07-26:** the v31 `opp_tank_unreachable` edit
 in `main.py` **failed its own pre-registered gate** (grimmsnarl 33.9% vs a
 42.5% baseline) on 2026-07-18 and the revert was never executed, so it
 rides inside every agent since — deliberately retained (reverting now
@@ -334,21 +352,24 @@ Enriching (13) → Dudunsparce only, never Alakazam.
 
 ## Outstanding Items (Priority Order)
 
-**>>> 2026-07-26 STATE — NEXT ACTIONS, in order. (1) SECOND LADDER READ of
-v33-belief (`54939465`) vs v32-placeholder (`54937110`), ≥6h after the
-2026-07-26 read; if v33 stays ≥50 below v32 on two consecutive reads,
-re-ship `training/twoply_submission/` into the counting slot (pre-registered
-in report-log 2026-07-26). (2) REPORT ASSEMBLY — the highest-EV remaining
-work and nobody has started it: the $240k is entirely on the Strategy track
-(70/20/10 from the writeup), and the material is done — nine closed methods,
-the ACAN representation finding, the can't-reproduce-teacher thesis, the
-five-copy A/A noise band, the v31 process gap. (3) SEARCH is the confirmed
-lever; two independent closures (Φ-v4 Gate 2, the S1 depth/value sweep) say
-the leaf evaluator is NOT the bottleneck — the wins come from *structure*
-(conservative override) and the *opponent model* (belief determinization),
-so do not add another learned component at the leaf. (4) VERIFY at Aug 14
-that the latest 2 submissions are the intended pair (ladder closes ~Aug 16;
-Aug 9 merger deadline). Full detail: report-log 2026-07-26 entries.**
+**>>> 2026-08-11 STATE — NEXT ACTIONS, in order. (1) DONE: the pre-registered
+second read was taken and the exposure finding replaced it — the "re-ship v32"
+rule fired, was found invalid, and was NOT executed (report-log 2026-08-11).
+Ladder work is now CLOSED except one check: **VERIFY on Aug 14** that
+`54939468` (v29d) is still the most recent COMPLETE submission. Do not ship
+unless that check fails — a fresh ship resets exposure to the 600.0 floor.
+(2) REPORT ASSEMBLY is now the ONLY remaining work of value, and the 2026-08-11
+finding *strengthens* it: reframe the thesis from "search broke the ceiling"
+(retracted) to **evaluation validity** — §3.2 must be folded into §4 as the
+capstone self-reversal (a claimed +195-point search gain that was 43 games of
+noise), and §4.1's "88-point noise floor" becomes a **convergence curve** with
+a measured mechanism. Draft lives at `docs/strategy-report.md`; due ~Sep 13.
+(3) CODE FREEZE — no new experiments, no NN retrains. Every learned arm is
+closed and the ladder is not winnable from rank 3756 (top-8 cutoff 1147.8).
+(4) SEARCH is NOT a confirmed lever (see retraction above); the two closures
+that said the leaf evaluator is not the bottleneck (Φ-v4 Gate 2, the S1
+depth/value sweep) still stand and remain report material.
+Full detail: report-log 2026-08-11 (top) and 2026-07-26 entries.**
 
 **>>> 2026-07-23 SESSION 2 STATE (deck decision + calibrated panel). Deadlines
 VERIFIED: entry/merger Aug 9, FINAL SUBMISSION Aug 16 (games run ~2 wks more,

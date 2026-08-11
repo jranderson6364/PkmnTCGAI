@@ -4,11 +4,149 @@
 plain English, result with numbers, decision, report relevance. In September the
 final report is assembled from this file — nothing gets retrofitted. Newest first.*
 
-**Last updated:** 2026-07-26 (housekeeping audit before commit: two record
-corrections — the v31 pre-registered kill rule FIRED on 2026-07-18 and its revert
-was never executed, so the failed change has been riding inside every agent since
-including the 776.2 ship; and a fresh ladder read puts v33-belief at 628.0, not the
-776.2 that CLAUDE.md and this log call the project record.)
+**Last updated:** 2026-08-11 (episode counts explain the publicScore noise band and
+falsify the project's headline claim: `publicScore` converges with game exposure,
+v33-belief's "776.2" was a low-exposure read whose converged value is 571.8 at
+n=311, v32-placeholder's 750.7 rests on 43 games, and the only exposure-matched
+high-power search-vs-heuristic test on the ladder reads −25.8. See the top entry.)
+
+---
+
+## 2026-08-11 — `publicScore` converges with game exposure: the noise band is an artifact, "776.2" is not defensible, and the search-is-a-ladder-lever claim is FALSIFIED
+
+**Context.** First session in 16 days (last commit 2026-07-26). The 2026-07-26 entry
+pre-registered a second read of the counting pair and a re-ship rule. Taking that read
+turned up a third value for the same submission, so instead of applying the rule I
+asked the question the project had never asked: **how many ladder games is each
+`publicScore` actually computed from?** `kaggle competitions episodes <submission_id>`
+answers it. That single column dissolves the "noise band" this project has been
+reasoning around since 2026-07-23.
+
+**The read (2026-08-11), with exposure attached for the first time:**
+
+| ref | agent | publicScore | **episodes** | prior reads |
+|---|---|---|---|---|
+| 54939465 | **v33-twoply-belief** (counting) | **571.8** | **311** | 776.2 (07-23) → 628.0 (07-26) |
+| 54939468 | v29d backstop (counting) | 597.6 | 306 | 600.0 → 645.1 |
+| 54937110 | v32-twoply placeholder | 750.7 | **43** | 750.7 → 750.7 |
+| 54937108 | v29d backstop | 555.9 | **37** | 600.0 → 555.9 |
+| 54481189 | v29d original | 673.5 | 202 | 685.4 / 723.0 varied |
+| 54760870 | v29d copy 1 | 708.9 | **45** | 708.9 |
+| 54760877 | v29d copy 2 | 621.1 | 173 | 621.1 |
+| 54766181 | v30-exp | 636.3 | 173 | 659.0 → 636.3 |
+
+**Finding 1 — the "153-point identical-code noise band" is an exposure artifact, and
+it shrinks by half once exposure is controlled.** Five byte-identical v29d ships
+(SHA `acef3750`), sorted by games played:
+
+| episodes | publicScore |
+|---|---|
+| 37 | 555.9 |
+| 45 | 708.9 |
+| 173 | 621.1 |
+| 202 | 673.5 |
+| 306 | 597.6 |
+
+**The two lowest-exposure copies are the two extremes** (555.9 and 708.9 — the entire
+153-point band). The three copies at ≥173 games span **75.9 points** (597.6–673.5).
+This is a mechanism, not a coincidence: Kaggle seeds every submission at the 600.0
+floor and the rating random-walks toward its true value as games accumulate, so a
+40-game read is a partially-converged number and a 300-game read is close to settled.
+**Restated rule, replacing both the 88.4-point and 153-point bands: a `publicScore`
+difference between submissions of unequal exposure is not a measurement, and below
+~150 games it is barely a measurement at all.**
+
+**Finding 2 — a displaced submission stops playing, so re-reading it is not an
+independent read.** Only the latest 2 (counting) submissions accumulate episodes;
+everything below them freezes at whatever exposure it had when displaced. v32's 43
+episodes have not changed since 2026-07-24. **This corrects the 2026-07-26 entry
+directly:** that entry treated v32-placeholder's 750.7 being "UNCHANGED across two
+reads 3 days apart" as evidence of a settled, stable value standing "above the whole
+band." It was evidence of the opposite — the submission had stopped playing after
+2h33m on the ladder, and the number was frozen, not converged.
+
+**Finding 3 — "776.2, highest score in project history" is not a defensible number.**
+v33-belief's trajectory is **776.2 → 628.0 → 571.8** at monotonically increasing
+exposure, converging as games accumulate. The 776.2 was read within hours of the ship
+at very low exposure. **The defensible figure is 571.8 at n=311 games** — the
+highest-exposure measurement of any agent in this project's history. Every report
+claim, figure, and abstract sentence citing 776 must be restated as 571.8/n=311.
+
+**Finding 4 (the big one) — the exposure-matched comparison falsifies "search is a
+confirmed ladder lever."** Each search variant was shipped ~15–18 s before/after its
+own v29d backstop, so each pair is matched on age *and* — as the episode counts now
+confirm — on exposure. But the two pairs sit at completely different exposures:
+
+| pair | exposure | search variant | its backstop | Δ |
+|---|---|---|---|---|
+| v32-placeholder | **~40 games** | 750.7 (43) | 555.9 (37) | **+194.8** |
+| v33-belief | **~310 games** | 571.8 (311) | 597.6 (306) | **−25.8** |
+
+The +194.8 comes from the exposure regime where identical code produced the full
+153-point spread; the −25.8 comes from the only regime where identical code is
+reproducible to ±76. **Our one high-power, exposure-matched, same-minute test of the
+2-ply conservative-override search against the plain heuristic reads −25.8, i.e. the
+search adds nothing detectable on the live ladder.** CLAUDE.md's "Search is the one
+confirmed ladder lever this project has found" and the strategy report's §3.2
+"The breakthrough" both rest entirely on the 43-game 750.7 read. **That claim is
+retracted.**
+
+**Finding 5 — the +26-point "belief beats placeholder" claim also goes.** 750.7 → 776.2
+was a 43-game read versus a few-hour read. Both retract; the underlying offline mirror
+A/B (60.0%, n=80) is below this project's own n≥400 bar and was already flagged.
+
+**Decision: do NOT execute the 2026-07-26 re-ship rule.** It reads: *"if v33-belief
+stays ≥50 below v32-placeholder on 2 consecutive reads, re-ship v32's tarball into the
+counting slot."* Both consecutive reads have now happened (gaps 122.7 and 178.9), so
+**the rule fired — and the rule is invalid.** It compares a frozen 43-game number to a
+converged 311-game number, which is the *exact* exposure/age confound this project
+documented on 2026-07-05 (the v26/v27 "decline") and re-documented on 2026-07-26. It
+inherited the confound because it was written before exposure was measurable. Executing
+it would ship the agent supported by the *weaker* evidence. Recorded as **fired,
+invalid, superseded** — the same disposition as the v31 rule below, and the second
+pre-registered rule in this project to fail on grounds the rule's own author could not
+see at authoring time.
+
+**Decision: do NOT re-ship anything; verify instead.** Two consequences of Finding 1
+make re-shipping a *cost*, not a safety measure:
+1. A fresh ship resets exposure to 0 and re-enters the low-exposure noise regime; with
+   ~5 days to close (Aug 16) it may not reach the ~150-game threshold where the number
+   becomes trustworthy.
+2. **The current counting pair is already the best-evidenced configuration this project
+   has ever had on the ladder** — v29d (the plain heuristic, the agent the evidence now
+   favors) is the *most recent* submission at 306 games, and v33-belief beside it at 311
+   games. Team score reads **597.6**, i.e. the v29d backstop.
+
+**Leaderboard standing (2026-08-11):** rank **3756 / 6721** at 597.6. Top-8 cutoff
+1147.8; rank 1000 is 791.4. The ladder is not winnable from here under any agent we
+have evidence for, which is consistent with the standing read of this competition: the
+$240k is on the Strategy track (70/20/10 from the writeup) and the ladder is a
+prerequisite plus a credibility input.
+
+**Open, deliberately unresolved: max-of-2 vs latest-only.** Team score 597.6 equals the
+backstop, which is *simultaneously* the higher and the more recent of the counting pair,
+so our data cannot distinguish "team score = max of latest 2" from "= the latest one."
+Every historical data point has the same degeneracy (the later ship has always been the
+higher-scoring one). Resolving it would cost 2 of 5 daily slots on a deliberately weak
+probe. Not worth it: under the **conservative assumption (latest-only)** the requirement
+is that v29d be the last thing in the counting slots, and **it already is.** Both
+readings give 597.6 today.
+
+**Aug 14 action is therefore VERIFY, not SHIP:** re-run `kaggle competitions
+submissions` and confirm 54939468 (v29d) is still the most recent COMPLETE submission
+and no accidental ship displaced it. Only ship if that check fails.
+
+**Report relevance — this is the capstone of §4, and it upgrades the whole section.**
+The report's measurement-integrity core previously listed three pathologies with an
+88-point noise floor as the headline. This entry replaces that with something much
+stronger: the noise floor is not a floor, it is a **convergence curve**, and we can
+show the mechanism from five byte-identical ships plus an episode count. It also makes
+the report's own §3.2 "breakthrough" the fourth and largest self-reversal — a claimed
++195-point search gain that was 43 games of noise, caught by our own discipline before
+publication rather than after. The through-line ("the binding constraint is the
+measurement, not the algorithm") now has its sharpest exhibit: **we nearly reported a
++195-point breakthrough that does not exist.** `[FIG-exposure]` publicScore vs episodes
+for five byte-identical submissions.
 
 ---
 

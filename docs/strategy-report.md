@@ -4,7 +4,9 @@
 is the delivery channel for the 70% "model approach" score. Draft in progress;
 prose being tightened, figures marked `[FIG-n]`.*
 
-**Last updated:** 2026-07-25
+**Last updated:** 2026-08-11 (thesis reframed to evaluation validity: the §3.2 search
+"breakthrough" is retracted — see the new §4.4 exposure-confounding entry — and the
+champion is restated as the plain heuristic at its measured exposure)
 **Rubric it targets** (verbatim, `docs/competition-strategy.md`): 70% Model Score
 (articulation + rationale; originality + technical soundness; *consistency under
 repeated matches*; *avoids over-reliance on specific matchups/states*; competition
@@ -21,16 +23,20 @@ methodological one: **on this problem, the binding constraint is not the learnin
 algorithm but the measurement.** We document (1) a graveyard of nine learned-
 agent methods that each fail for a structural reason — a signal distilled from a
 teacher cannot exceed it, and in the sharpest case cannot even *reproduce* a teacher
-that conditions on hidden information the student's features do not carry; (2) three
-independent, quantified measurement
-pathologies that explain why offline evaluation systematically misled us and,
-we argue, the field; and (3) the one method that broke the ceiling — a
-*conservative-override* forward search — identified by mining public agents,
-explained mechanistically against our own five failed search attempts, and shipped
-to a live-ladder result of **776**, the top of our deck's public range. The
-through-line is that every claim is backed by a pre-registered trial, and several
-of our most valuable results are the honest reversals of our own earlier
-conclusions.
+that conditions on hidden information the student's features do not carry; (2) **four**
+independent, quantified measurement pathologies that explain why both offline *and
+live* evaluation systematically misled us and, we argue, the field; and (3) the
+consequence we consider our most important result — **we came within days of
+reporting a +195-point "breakthrough" that does not exist.** A
+*conservative-override* forward search, identified by mining public agents and
+explained mechanistically against our own five failed search attempts, appeared to
+score **776** on the live ladder against a **556** control. Measuring the *game
+exposure* behind each score dissolved it: the winning read rested on 43 ladder games,
+and the same architecture measured at 311 games reads **−25.8 against its own
+byte-identical heuristic control.** The through-line is that every claim is backed by
+a pre-registered trial — and that our most valuable results are the honest reversals
+of our own earlier conclusions, including the headline one, caught by our own
+discipline *before* publication rather than after.
 
 ---
 
@@ -113,7 +119,14 @@ per-decision accuracy stops converting to wins — evidence the ~12–17% ceilin
 not primarily a per-decision-accuracy problem. `[FIG-graveyard]` the ablation
 table; `[FIG-decouple]` fidelity vs win-rate across BC/DAgger/sequence arms.
 
-### 3.2 The breakthrough: conservative-override search
+### 3.2 The apparent breakthrough: conservative-override search
+
+> **Read this section together with §4.4.** Everything below describes a real
+> mechanism, a real public-agent finding, and a real engineering artifact — and
+> a ladder result that **we subsequently retracted.** We have deliberately left
+> the reasoning intact rather than rewriting history, because how convincing it
+> looked is the point: this was our best-supported positive result, and it was
+> wrong for a reason no amount of care *inside* the experiment would have caught.
 
 The escape came not from a new learning algorithm but from reading the public
 leaderboard. The strongest public agent on our own deck (778.2) is a heuristic
@@ -133,9 +146,15 @@ belief-determinized opponent decks, greedy-completed turns, a minimax ply-2, and
 leaf value that includes hand size (our win condition — without it the search
 traded away tempo and collapsed our best matchups). Shipped to the live ladder:
 **750.7**, then **776.2** after upgrading placeholder determinization to belief
-determinization — the top of our deck's public range and the first agent in the
-project to exceed the plain heuristic on the ladder. `[FIG-override]` override vs
-replacement, decision-flow; `[FIG-ladder]` the ladder trajectory 673→750→776.
+determinization — apparently the top of our deck's public range and the first agent
+in the project to exceed the plain heuristic on the ladder. Each variant was shipped
+within ~15 s of a byte-identical copy of the plain heuristic as a same-minute
+control, which we believed at the time was the tightest ladder A/B the project had
+ever run: **750.7 vs 555.9, a +194.8 gap.**
+
+**This result did not survive. §4.4 shows why, and it is not a subtle statistical
+quibble — the +194.8 was computed from 43 ladder games.** `[FIG-override]` override
+vs replacement, decision-flow.
 
 **A negative that sharpens the story:** we then tested whether a *learned* value
 function (Φ v4, our best fitted state-value) sharpens the search as its leaf eval.
@@ -149,16 +168,35 @@ not a learned evaluator.
 
 This is the report's technical core, and the axis the rubric rewards directly
 ("consistency under repeated matches; avoids over-reliance on specific matchups").
-We quantified three distinct pathologies, each of which had already caused a wrong
-conclusion earlier in the project.
+We quantified four distinct pathologies, each of which had already caused a wrong
+conclusion earlier in the project — the fourth of which invalidated our own
+headline result.
 
-### 4.1 The live-evaluator noise floor — an accidental A/A test
+### 4.1 The live evaluator has no fixed noise floor — it has a convergence curve
 Two **byte-identical** submissions (verified: one 24,857-byte tarball, SHA-256
 `acef3750…`, uploaded twice 13 s apart) scored **708.9 and 620.5** — an
-**88-point spread on identical code.** This is a clean A/A control we ran without
-meaning to. It retroactively voids every version-to-version `publicScore`
-comparison the project made inside that band, and it sets the bar any real ladder
-claim must clear. `[FIG-aa]` the two identical submissions and their scores.
+**88-point spread on identical code.** This was an A/A control we ran without
+meaning to, and we initially read it as a *noise floor*: a fixed band that any real
+ladder claim must clear.
+
+**That reading was wrong, and the correction is §4.4.** We eventually shipped the
+same tarball five times and measured the games behind each score. The spread is not
+a floor — it is a function of **exposure**, because the rating is seeded at a 600.0
+floor and random-walks toward its true value as games accumulate:
+
+| games played | publicScore (identical code) |
+|---|---|
+| 37 | 555.9 |
+| 45 | 708.9 |
+| 173 | 621.1 |
+| 202 | 673.5 |
+| 306 | 597.6 |
+
+**The two lowest-exposure copies are precisely the two extremes**, spanning the full
+153 points; the three copies at ≥173 games span 75.9. A "noise floor" invites you to
+clear a bar; a convergence curve tells you that **two scores of unequal exposure are
+not comparable at all**, which is a much stronger and much more inconvenient claim.
+`[FIG-exposure]` publicScore vs games played, five byte-identical submissions.
 
 ### 4.2 Local search evaluation is contaminated — a placebo control
 Following a public notebook's lead, we ran a **sham-search placebo**: an agent that
@@ -168,10 +206,11 @@ benign 53.2%. But extended to **asymmetric** opponents it exposed a large hidden
 confound: the search calls alone — changing *no decision* — swing matchups by up to
 **−39pp** (dragapult 99%→60%), because the search API perturbs the shared engine
 RNG in our local harness. **This voids all local evaluation of search agents
-against the real field**, corrects our own over-confident "harness is clean"
-conclusion from six entries earlier, and — crucially — is a *local-engine*
-artifact: the winning agent scores 776 on Kaggle, which isolates the search RNG.
-`[FIG-placebo]` per-matchup swing from search-calls-alone.
+against the real field**, and corrects our own over-confident "harness is clean"
+conclusion from six entries earlier. We concluded it was a *local-engine* artifact
+only, on the grounds that the same agent scored 776 on Kaggle — a piece of reasoning
+that §4.4 also retracts, and which illustrates how one unsound measurement props up
+another. `[FIG-placebo]` per-matchup swing from search-calls-alone.
 
 ### 4.3 Offline strength does not predict ladder strength — a calibration collapse
 We assembled the project's first discriminating offline panel: four public agents
@@ -184,20 +223,79 @@ Lucario deck, ranks 4th of 5 offline). This is Design Principle #1 ("offline
 overrates") converted from a slogan into a measured transfer function with an error
 bar. `[FIG-calibration]` gElo vs publicScore, R²=0.004.
 
+### 4.4 Exposure confounding — how we nearly reported a +195-point result that does not exist
+
+This is the pathology that cost us our headline finding, and we report it in full.
+
+The §3.2 search agent shipped alongside a byte-identical copy of the plain heuristic
+as a same-minute control. We treated this as decisive: same code age, same ladder
+conditions, control differing *only* in the search wrapper. It read **750.7 vs
+555.9 (+194.8)** — far outside the 88-point A/A band of §4.1, and we wrote it up as
+the project's first real ladder win.
+
+**We never asked how many games each number was computed from.** The Kaggle API
+exposes it (`competitions episodes <submission_id>`), and we had never queried it in
+four months. When we did:
+
+| pair | exposure | search variant | heuristic control | Δ |
+|---|---|---|---|---|
+| placeholder determinization | **43 / 37 games** | 750.7 | 555.9 | **+194.8** |
+| belief determinization | **311 / 306 games** | 571.8 | 597.6 | **−25.8** |
+
+Two facts collapse the result:
+
+1. **The +194.8 sits entirely inside the low-exposure regime where identical code
+   produced the full 153-point spread** (§4.1). Both sides of that pair had played
+   ~40 games. It is not a measurement of the search; it is a measurement of the
+   convergence curve.
+2. **The only exposure-matched, high-power test reads −25.8.** The belief-determinized
+   variant and its byte-identical control each played ~310 games — the regime where
+   identical code is reproducible to ±76. At power, the conservative-override search
+   is *indistinguishable from, if anything slightly worse than, the plain heuristic it
+   wraps.*
+
+Two corollaries followed. First, the same agent's headline score was never stable: it
+read **776.2 → 628.0 → 571.8** across three reads at monotonically increasing
+exposure — converging, not fluctuating. The defensible figure is **571.8 at n=311**,
+and every "776" in an earlier draft of this report was a low-exposure artifact.
+Second, we discovered that **a submission displaced from the two counting slots stops
+playing entirely and freezes.** We had cited the 750.7 as "stable across two reads
+three days apart" — it was stable because it was *dead*, having played 2h33m before
+being displaced. We had mistaken a frozen number for a converged one.
+
+**The process point, which we think is the transferable one.** We had a
+pre-registered decision rule for this exact comparison, written a week earlier: *if
+the belief variant stays ≥50 below the placeholder variant on two consecutive reads,
+re-ship the placeholder.* Both reads came in. **The rule fired — and the rule was
+wrong**, because it compared a frozen 43-game number to a converged 311-game number.
+Pre-registration protects against *post-hoc* rationalization; it does not protect
+against a confound the author could not see at authoring time. The rule was recorded
+as *fired, invalid, and not executed*, with the reasoning logged before any action —
+and had we followed our own protocol mechanically, we would have shipped the weaker
+agent on the strength of 43 games. `[FIG-exposure-pairs]` the two same-minute pairs
+at their true exposures.
+
+---
+
 **The unifying lesson:** on this competition, the evaluator is the hard part.
-Three independent pathologies — a large noise floor, a matchup-specific
-serialization confound, and a composition-dependent calibration — each produced a
-wrong conclusion until it was isolated. Our most valuable methodological
-contribution is not any single agent; it is the discipline that caught these, and
-the honesty that reversed our own conclusions in public.
+Four independent pathologies — an exposure-dependent live rating, a matchup-specific
+serialization confound, a composition-dependent offline calibration, and the
+exposure confounding that combined them into a false positive — each produced a wrong
+conclusion until it was isolated, and the last one produced our *best-supported*
+wrong conclusion. Our most valuable methodological contribution is not any single
+agent; it is the discipline that caught these, and the honesty that reversed our own
+conclusions — including the one we most wanted to be true — in public.
 
 ---
 
 ## 5. Components that worked (even where the end-to-end arm didn't)
 
 - **Belief model:** archetype classifier, 92.3% held-out, 99.1% by turn 1 — used
-  live for wall anticipation and now for search determinization (the +26 ladder
-  points from placeholder→belief). `[FIG-belief]` accuracy-by-turn.
+  live for wall anticipation and for search determinization. (An earlier draft
+  credited the placeholder→belief upgrade with +26 ladder points; per §4.4 that
+  comparison was between two low-exposure reads and is withdrawn. The classifier's
+  held-out accuracy stands on its own offline evidence.) `[FIG-belief]`
+  accuracy-by-turn.
 - **Φ v4 state-value:** literature-driven 11-feature antisymmetric fitted eval,
   the project's best state-value signal (0.675) — valuable as a gate baseline even
   though it did not transfer through search.
@@ -208,19 +306,37 @@ the honesty that reversed our own conclusions in public.
 
 ## 6. Results, and honest limitations
 
-**Result:** 776 on the live ladder (top of our deck's public range), from a
-conservative-override belief-determinized search, with v29d (the pure heuristic) as
-a validated backstop. Consistency (a rubric criterion) is argued from the shipped
-result plus the measurement work that separates real edges from matchup artifacts.
+**Result, stated at the exposure it was measured at:** our final agent is **v29d,
+the hand-authored heuristic**, at **597.6 publicScore over 306 ladder games**
+(rank 3756 / 6721; top-8 cutoff 1147.8). The conservative-override search rides in
+the second counting slot at **571.8 over 311 games** — measurably *not* an
+improvement (§4.4). We report the heuristic as the champion because it is the agent
+the highest-power measurement we possess actually supports.
 
-**Limitations, stated plainly:** we did not produce a genuinely *learned* ladder
-agent — every learning arm hit the can't-exceed-teacher wall, and we argue (from
-the AlphaZero-push precedent and the null leaf-eval probe) that the remaining
-learned path (deep search + trained value net) is a low-probability gamble rather
-than an expected win. The search win is algorithmic, not learned. We consider the
-rigorous documentation of *why* the learned methods fail — with pre-registered
-gates and quantified measurement pathologies — to be the honest and defensible
-model-approach contribution.
+**Limitations, stated plainly.** Two, and we decline to soften either.
+
+*We did not produce a genuinely learned ladder agent.* Every learning arm hit the
+can't-exceed-teacher wall, and in the sharpest case (§3.1) could not even reproduce
+the teacher. We argue from the AlphaZero-push precedent and the null leaf-eval probe
+that the remaining learned path (deep search + trained value net) is a
+low-probability gamble rather than an expected win.
+
+*We also did not produce a search win.* For roughly two weeks we believed we had —
+it is the result this report was originally built around — and §4.4 documents how the
+claim died. This leaves us with no agent that beats a well-tuned heuristic on this
+ladder, which is a negative headline result, and we would rather publish it than a
++195-point number we can no longer defend.
+
+**What we claim instead.** The contribution is the *evaluation methodology*: nine
+learned methods closed against pre-registered kill rules, four quantified
+measurement pathologies (an exposure-dependent live rating, an RNG-contaminated
+local harness caught by a sham-search placebo, an offline panel that collapses to
+R²=0.004 against ladder score, and the exposure confounding that combined them into
+a false positive), and a documented instance of our own pre-registered rule firing
+*incorrectly* and being caught. On a problem where the organizers note that
+"rule-based programming alone may not ensure a high ranking," we think the most
+useful finding a competitor can report is a rigorous account of **why the obvious
+ways of knowing whether you have improved do not work here** — and what does.
 
 ---
 
@@ -232,8 +348,10 @@ model-approach contribution.
 | FIG-graveyard | 8-method ablation table | §3.1 |
 | FIG-decouple | fidelity vs win-rate, BC/DAgger/seq | report-log 2026-07-09 |
 | FIG-override | override-vs-replacement decision flow | §3.2 |
-| FIG-ladder | ladder trajectory 673→750→776 | ladder_history.csv |
-| FIG-aa | the 88-point identical-code A/A | report-log 2026-07-23 |
+| **FIG-exposure** | **publicScore vs games played, 5 byte-identical ships (the convergence curve)** | **report-log 2026-08-11** |
+| **FIG-exposure-pairs** | **the two same-minute search/control pairs at their true exposures (+194.8 @ ~40 games vs −25.8 @ ~310)** | **report-log 2026-08-11** |
+| ~~FIG-ladder~~ | ~~ladder trajectory 673→750→776~~ — **cut, plots retracted low-exposure reads** | — |
+| ~~FIG-aa~~ | ~~the 88-point identical-code A/A~~ — **superseded by FIG-exposure** | — |
 | FIG-placebo | per-matchup swing from search calls alone | report-log 2026-07-23 |
 | FIG-calibration | gElo vs publicScore, R²=0.004 | round_robin_matrix.csv |
 | FIG-belief | archetype accuracy-by-turn | report-log 2026-07-04 |

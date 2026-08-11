@@ -154,7 +154,7 @@ Throughout: **pp** = percentage points of win rate; **points** = ladder rating.
 turn and **discards the result**, returning the heuristic's move — behaviourally identical
 to baseline by construction. In a mirror it read a benign 53.2% (n=400). Against
 asymmetric opponents the same do-nothing arm moved matchups toward 50% *in both
-directions* (n=60/arm, so ±12pp):
+directions*:
 
 | opponent | heuristic | sham search | Δ |
 |---|---|---|---|
@@ -169,7 +169,9 @@ Mirror-measured results are unaffected (the perturbation is symmetric) and a pul
 threshold gate we ran on a search agent is contaminated — including **the gauntlet gate on
 which we reverted our own endgame search** (73%/75% against an 88% bar). We cannot say
 whether that agent was good or bad: we retired it on a reading the instrument was not
-entitled to make. `[FIG-placebo]`
+entitled to make. One honest gap: we logged the mirror arm's n=400 but **never recorded the
+per-opponent arm sizes**, so we can quote the swing and not a confidence interval on it.
+`[FIG-placebo]`
 
 **5.2 An exposure audit, and a power model.** We uploaded the same agent code five times
 (two verified byte-identical, SHA-256 `acef3750…`):

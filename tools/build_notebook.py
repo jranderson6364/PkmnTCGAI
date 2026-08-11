@@ -163,7 +163,8 @@ measured difference is pure artifact.
 In a mirror it read a benign 53.2% (n=400). Against asymmetric opponents it did not.
 """),
     code("""
-# (opponent, pure heuristic win %, sham-search win %) -- n=60 per arm, so +/-12pp
+# (opponent, pure heuristic win %, sham-search win %). NB: our log recorded the mirror
+# arm at n=400 but never the per-opponent arm sizes -- so no CI is quotable here.
 PLACEBO = [("dragapult", 99.0, 60.0), ("abomasnow", 90.0, 81.7), ("grimmsnarl", 31.0, 40.0)]
 
 print(f"{'opponent':12}{'heuristic':>11}{'sham':>8}{'delta':>8}   moves toward 50%?")

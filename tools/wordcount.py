@@ -11,7 +11,7 @@ import sys
 
 CAP = 2000
 # Local scaffolding that is not part of the submitted body.
-SKIP = ("Title", "Subtitle", "Attachments", "Figure list", "Figures")
+SKIP = ("Title", "Subtitle", "Attachments", "Figure list", "Figures", "Local notes")
 
 
 def words(lines):

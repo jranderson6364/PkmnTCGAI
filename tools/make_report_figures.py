@@ -52,6 +52,19 @@ LADDER = {
 # (opponent, pure heuristic %, placebo %)
 PLACEBO = [("dragapult", 99.0, 60.0), ("abomasnow", 90.0, 81.7), ("grimmsnarl", 31.0, 40.0)]
 
+# Learned arms measured on the SAME metric -- win rate vs the heuristic teacher.
+# Value-signal arms (oracle critic, AlphaZero-style, IQL) use sign-accuracy and are
+# deliberately excluded: plotting two metrics on one axis is what the table did wrong.
+# (label, win %, is_override) -- the override arm starts at parity by construction.
+ARMS = [
+    ("Behaviour cloning", 17.0, False),
+    ("DAgger (2 rounds)", 16.0, False),
+    ("Advantage-weighted SP", 15.8, False),
+    ("Sequence transformer", 12.2, False),
+    ("Deep Monte-Carlo", 8.25, False),
+    ("ACAN (override layer)", 48.5, True),
+]
+
 
 def _style(ax):
     """Recessive grid and axes; ink-coloured text."""
@@ -71,13 +84,15 @@ def _canvas(title, subtitle, left=0.105):
     tight_layout does not reserve room for a multi-line annotation above the axes,
     which silently clipped the title and overlapped the subtitle; explicit
     positioning with reserved top margin is predictable instead. `left` widens the
-    gutter for charts with long categorical tick labels.
+    gutter for charts with long categorical tick labels -- the title text is capped
+    independently so a wide gutter cannot push it off the right edge.
     """
     fig, ax = plt.subplots(figsize=(8.4, 5.1), facecolor=SURFACE)
     fig.subplots_adjust(left=left, right=0.975, top=0.775, bottom=0.135)
-    fig.text(left, 0.955, title, fontsize=13, color=INK,
+    text_left = min(left, 0.105)
+    fig.text(text_left, 0.955, title, fontsize=13, color=INK,
              fontweight="bold", ha="left", va="top")
-    fig.text(left, 0.885, subtitle, fontsize=9.5, color=INK_2,
+    fig.text(text_left, 0.885, subtitle, fontsize=9.5, color=INK_2,
              ha="left", va="top", linespacing=1.5)
     _style(ax)
     return fig, ax
@@ -275,14 +290,56 @@ def fig_placebo():
     return path
 
 
+def fig_graveyard():
+    """Every standalone learned policy stalls far below the teacher it learned from."""
+    fig, ax = _canvas(
+        "Five learned policies, one ceiling: none approaches the teacher",
+        "Win rate against the hand-authored heuristic each arm was trained from, every arm on the same\n"
+        "metric. The one arm near parity is an override layer that starts there by construction.",
+        left=0.235,
+    )
+
+    ys = np.arange(len(ARMS))[::-1]
+    ax.axvspan(8.25, 17.0, color=S1, alpha=0.09, zorder=1)
+    ax.annotate("the 8–17% band\nevery arm landed in", xy=(12.6, ys[0] + 0.45),
+                xytext=(0, 0), textcoords="offset points", ha="center", va="bottom",
+                fontsize=8.5, color=S1, fontweight="bold", linespacing=1.4)
+
+    for y, (label, win, override) in zip(ys, ARMS):
+        colour = S2 if override else S1
+        ax.plot([0, win], [y, y], color=colour, linewidth=2, alpha=0.45, zorder=3)
+        ax.plot(win, y, "o", markersize=11, color=colour, markeredgecolor=SURFACE,
+                markeredgewidth=2, zorder=4)
+        ax.annotate(f"{win:g}%", xy=(win, y), xytext=(9, 0), textcoords="offset points",
+                    va="center", fontsize=9.5, color=INK, fontweight="bold")
+
+    ax.axvline(50, color=INK_MUTED, linewidth=1.6, linestyle=(0, (5, 4)), zorder=5)
+    ax.annotate("50% = teacher parity", xy=(50, ys[-1] - 0.42), xytext=(-8, 0),
+                textcoords="offset points", ha="right", fontsize=8.5, color=INK_MUTED)
+
+    ax.set_yticks(ys)
+    ax.set_yticklabels([a[0] for a in ARMS], fontsize=9.5, color=INK)
+    ax.set_xlabel("win rate vs the heuristic teacher (%)", fontsize=10, color=INK_2)
+    ax.set_xlim(0, 62)
+    ax.set_ylim(-0.8, len(ARMS) - 0.2)
+    ax.grid(axis="y", visible=False)
+
+    path = os.path.join(OUT, "fig-graveyard.png")
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     p1 = fig_exposure()
     p2, r2 = fig_calibration()
     p3 = fig_placebo()
+    p4 = fig_graveyard()
     print(f"wrote {p1}")
     print(f"wrote {p2}  (R^2 = {r2:.4f}; report-log states 0.004)")
     print(f"wrote {p3}")
+    print(f"wrote {p4}")
     assert math.isclose(r2, 0.004, abs_tol=0.002), f"R^2 drifted from the logged value: {r2}"
     # The finding is that the do-nothing arm moves matchups TOWARD 50% in both
     # directions; assert it so a data edit cannot silently break the claim.

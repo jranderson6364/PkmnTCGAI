@@ -109,9 +109,13 @@ see at authoring time.
 
 **Decision: do NOT re-ship anything; verify instead.** Two consequences of Finding 1
 make re-shipping a *cost*, not a safety measure:
-1. A fresh ship resets exposure to 0 and re-enters the low-exposure noise regime; with
-   ~5 days to close (Aug 16) it may not reach the ~150-game threshold where the number
-   becomes trustworthy.
+1. A fresh ship resets exposure to 0 and re-enters the low-exposure noise regime.
+   **Quantified from our own data:** the counting pair accumulated 311 games in 18
+   days ≈ **17 games/day**, and 54760877 reached 173 games in a comparable window. A
+   ship today would therefore end the ladder at roughly **85 games** — well below the
+   ~150-game threshold at which, by this entry's own Finding 1, a `publicScore`
+   becomes trustworthy. Re-shipping would *guarantee* we finish on an unmeasured
+   number.
 2. **The current counting pair is already the best-evidenced configuration this project
    has ever had on the ladder** — v29d (the plain heuristic, the agent the evidence now
    favors) is the *most recent* submission at 306 games, and v33-belief beside it at 311
@@ -131,6 +135,13 @@ higher-scoring one). Resolving it would cost 2 of 5 daily slots on a deliberatel
 probe. Not worth it: under the **conservative assumption (latest-only)** the requirement
 is that v29d be the last thing in the counting slots, and **it already is.** Both
 readings give 597.6 today.
+
+**Worth stating plainly: that works out by accident.** v29d (00:52:42) is the latest by
+**15 seconds** over v33-belief (00:52:27), and only because the backstop convention is
+to ship the safety net *after* the experiment as a floor. Nobody chose v29d as the
+final champion on 2026-07-24 — the ordering that now determines our final standing was
+a side effect of a safety habit. That is a good argument for the habit and a bad
+argument for leaving it unchecked, hence the Aug 14 verification below.
 
 **Aug 14 action is therefore VERIFY, not SHIP:** re-run `kaggle competitions
 submissions` and confirm 54939468 (v29d) is still the most recent COMPLETE submission

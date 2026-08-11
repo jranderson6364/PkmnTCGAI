@@ -251,8 +251,10 @@ Two facts collapse the result:
 2. **The only exposure-matched, high-power test reads −25.8.** The belief-determinized
    variant and its byte-identical control each played ~310 games — the regime where
    identical code is reproducible to ±76. At power, the conservative-override search
-   is *indistinguishable from, if anything slightly worse than, the plain heuristic it
-   wraps.*
+   is **indistinguishable from the plain heuristic it wraps.** We deliberately do
+   not read a direction from the −25.8: it is smaller than the ±76 residual spread
+   we measured on identical code, and inferring "slightly worse" from it would be
+   the exact error this section exists to document.
 
 Two corollaries followed. First, the same agent's headline score was never stable: it
 read **776.2 → 628.0 → 571.8** across three reads at monotonically increasing
@@ -309,9 +311,11 @@ conclusions — including the one we most wanted to be true — in public.
 **Result, stated at the exposure it was measured at:** our final agent is **v29d,
 the hand-authored heuristic**, at **597.6 publicScore over 306 ladder games**
 (rank 3756 / 6721; top-8 cutoff 1147.8). The conservative-override search rides in
-the second counting slot at **571.8 over 311 games** — measurably *not* an
-improvement (§4.4). We report the heuristic as the champion because it is the agent
-the highest-power measurement we possess actually supports.
+the second counting slot at **571.8 over 311 games** — i.e. we measured it against a
+byte-identical heuristic control at matched exposure and **found no improvement**
+(§4.4; the gap is smaller than the spread identical code shows at that exposure, so
+we claim no direction, only the absence of a gain). We report the heuristic as the
+champion because it is the agent the highest-power measurement we possess supports.
 
 **Limitations, stated plainly.** Two, and we decline to soften either.
 
@@ -345,7 +349,7 @@ ways of knowing whether you have improved do not work here** — and what does.
 | tag | content | source |
 |---|---|---|
 | FIG-deck | decklist (text) + bake-off BT table | report-log 2026-07-03 |
-| FIG-graveyard | 8-method ablation table | §3.1 |
+| FIG-graveyard | 9-method ablation table | §3.1 |
 | FIG-decouple | fidelity vs win-rate, BC/DAgger/seq | report-log 2026-07-09 |
 | FIG-override | override-vs-replacement decision flow | §3.2 |
 | **FIG-exposure** | **publicScore vs games played, 5 byte-identical ships (the convergence curve)** | **report-log 2026-08-11** |

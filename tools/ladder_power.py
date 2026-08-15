@@ -14,17 +14,21 @@ from __future__ import annotations
 
 import math
 
-# (games played, publicScore) for five ships of the SAME tarball.
-IDENTICAL = [(37, 555.9), (45, 708.9), (173, 621.1), (202, 673.5), (306, 597.6)]
+# (games played, publicScore) for five ships of the SAME tarball. Counts are
+# EPISODE_TYPE_PUBLIC lines only -- the 2026-08-11 numbers were each +3 too high
+# (validation episode + 2 footer lines); refreshed 2026-08-15.
+IDENTICAL = [(34, 555.9), (42, 708.9), (170, 621.1), (199, 673.5), (357, 590.2)]
 HIGH_EXPOSURE_CUT = 150
 
-# The two same-minute search-vs-control pairs (search, control, ~games each side).
+# The same-minute search-vs-control pairs (search, control, ~games each side).
+# The belief pair is listed at both exposures it was read at: the null replicates.
 PAIRS = [
-    ("placeholder determinization", 750.7, 555.9, 40),
-    ("belief determinization", 571.8, 597.6, 310),
+    ("placeholder determinization", 750.7, 555.9, 37),
+    ("belief determinization @ ~305", 571.8, 597.6, 305),
+    ("belief determinization @ ~353", 580.3, 590.2, 353),
 ]
 
-GAP_TO_TOP8 = 1147.8 - 597.6
+GAP_TO_TOP8 = 1189.5 - 590.2
 
 
 def sd(xs):
@@ -79,7 +83,7 @@ def report():
         print(f"  {name:30} delta {delta:+7.1f}  ({games:>3} games/side)")
         print(f"  {'':30}   {abs(z):.2f} SE, p ~ {p:.2f}  -> {'consistent with zero' if p > 0.05 else 'significant'}")
 
-    print(f"\nFor scale: gap from our 597.6 to the top-8 cutoff = {GAP_TO_TOP8:.1f} points")
+    print(f"\nFor scale: gap from our 590.2 to the top-8 cutoff = {GAP_TO_TOP8:.1f} points")
     print(f"  {GAP_TO_TOP8/mde:.1f}x the MDE -- the gap to the leaders IS resolvable;")
     print("  the ~25-point increments we engineered are NOT.")
 

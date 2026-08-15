@@ -4,9 +4,11 @@
 is the delivery channel for the 70% "model approach" score. Draft in progress;
 prose being tightened, figures marked `[FIG-n]`.*
 
-**Last updated:** 2026-08-11 (thesis reframed to evaluation validity: the §3.2 search
-"breakthrough" is retracted — see the new §4.4 exposure-confounding entry — and the
-champion is restated as the plain heuristic at its measured exposure)
+**Last updated:** 2026-08-15 (final ladder numbers. Champion restated at its
+highest-exposure read — **590.2 over 357 games**, rank 3750/6830 — the σ̂/MDE model
+refreshed to 42.1 / ≈167, the exposure-matched search null replicated at −9.9, all
+episode counts corrected by −3, and §6 gains the final-ship decision. Thesis
+unchanged: evaluation validity; the §3.2 search "breakthrough" stays retracted)
 **Rubric it targets** (verbatim, `docs/competition-strategy.md`): 70% Model Score
 (articulation + rationale; originality + technical soundness; *consistency under
 repeated matches*; *avoids over-reliance on specific matchups/states*; competition
@@ -186,14 +188,15 @@ floor and random-walks toward its true value as games accumulate:
 
 | games played | publicScore (identical code) |
 |---|---|
-| 37 | 555.9 |
-| 45 | 708.9 |
-| 173 | 621.1 |
-| 202 | 673.5 |
-| 306 | 597.6 |
+| 34 | 555.9 |
+| 42 | 708.9 |
+| 170 | 621.1 |
+| 199 | 673.5 |
+| 357 | 590.2 |
 
 **The two lowest-exposure copies are precisely the two extremes**, spanning the full
-153 points; the three copies at ≥173 games span 75.9. A "noise floor" invites you to
+153 points; the three copies at ≥170 games span 83.3 (σ̂ = 42.1, SE of a difference
+59.5, MDE ≈ 167 at 80% power). A "noise floor" invites you to
 clear a bar; a convergence curve tells you that **two scores of unequal exposure are
 not comparable at all**, which is a much stronger and much more inconvenient claim.
 `[FIG-exposure]` publicScore vs games played, five byte-identical submissions.
@@ -239,8 +242,9 @@ four months. When we did:
 
 | pair | exposure | search variant | heuristic control | Δ |
 |---|---|---|---|---|
-| placeholder determinization | **43 / 37 games** | 750.7 | 555.9 | **+194.8** |
-| belief determinization | **311 / 306 games** | 571.8 | 597.6 | **−25.8** |
+| placeholder determinization | **40 / 34 games** | 750.7 | 555.9 | **+194.8** |
+| belief determinization | **308 / 303 games** | 571.8 | 597.6 | **−25.8** |
+| belief determinization, re-read 4 days later | **349 / 357 games** | 580.3 | 590.2 | **−9.9** |
 
 Two facts collapse the result:
 
@@ -248,18 +252,21 @@ Two facts collapse the result:
    produced the full 153-point spread** (§4.1). Both sides of that pair had played
    ~40 games. It is not a measurement of the search; it is a measurement of the
    convergence curve.
-2. **The only exposure-matched, high-power test reads −25.8.** The belief-determinized
-   variant and its byte-identical control each played ~310 games — the regime where
-   identical code is reproducible to ±76. At power, the conservative-override search
-   is **indistinguishable from the plain heuristic it wraps.** We deliberately do
-   not read a direction from the −25.8: it is smaller than the ±76 residual spread
-   we measured on identical code, and inferring "slightly worse" from it would be
-   the exact error this section exists to document.
+2. **Both exposure-matched tests read null.** The belief-determinized variant and its
+   byte-identical control played ~310 games each, then ~350 each four days later,
+   reading **−25.8** and then **−9.9** (0.5 and 0.2 SE) — the regime where identical
+   code is reproducible to ±117. At the best power we could obtain, the
+   conservative-override search is **indistinguishable from the plain heuristic it
+   wraps.** We deliberately do not read a direction from either number: both are far
+   smaller than the residual spread we measured on identical code, and inferring
+   "slightly worse" would be the exact error this section exists to document. That
+   the two readings disagree in magnitude by 16 points is itself that residual.
 
-Two corollaries followed. First, the same agent's headline score was never stable: it
-read **776.2 → 628.0 → 571.8** across three reads at monotonically increasing
-exposure — converging, not fluctuating. The defensible figure is **571.8 at n=311**,
-and every "776" in an earlier draft of this report was a low-exposure artifact.
+Two corollaries followed. First, the *search variant's* headline score was never stable:
+it read **776.2 → 628.0 → 571.8 → 580.3** across four reads at monotonically increasing
+exposure — converging, not fluctuating. Every "776" in an earlier draft of this report
+was a low-exposure artifact. **The champion figure we defend is the heuristic's 590.2
+at n=357**, its highest-exposure read and the one the leaderboard scores us on.
 Second, we discovered that **a submission displaced from the two counting slots stops
 playing entirely and freezes.** We had cited the 750.7 as "stable across two reads
 three days apart" — it was stable because it was *dead*, having played 2h33m before
@@ -309,13 +316,23 @@ conclusions — including the one we most wanted to be true — in public.
 ## 6. Results, and honest limitations
 
 **Result, stated at the exposure it was measured at:** our final agent is **v29d,
-the hand-authored heuristic**, at **597.6 publicScore over 306 ladder games**
-(rank 3756 / 6721; top-8 cutoff 1147.8). The conservative-override search rides in
-the second counting slot at **571.8 over 311 games** — i.e. we measured it against a
+the hand-authored heuristic**, at **590.2 publicScore over 357 ladder games**
+(rank 3750 / 6830; top-8 cutoff 1189.5). The conservative-override search held the
+second counting slot at **580.3 over 349 games** — i.e. we measured it against a
 byte-identical heuristic control at matched exposure and **found no improvement**
 (§4.4; the gap is smaller than the spread identical code shows at that exposure, so
 we claim no direction, only the absence of a gain). We report the heuristic as the
 champion because it is the agent the highest-power measurement we possess supports.
+
+**The final ship, and why it was one copy and not two.** At close we re-shipped the
+heuristic's exact bytes once, which evicted the search variant from the counting pair
+while leaving the 357-game read inside it. This was chosen over the newer working
+tree, whose one uncommitted heuristic edit had **failed its own pre-registered gate**
+(33.9% vs a 42.5% baseline) and was never reverted: with an MDE of ~167 points and
+every candidate difference under 16, the ladder could not discriminate the
+candidates, so **gate status rather than score was the defensible tie-break** — an
+application of §4's own thesis to our last decision. The fresh copy's 600 is a seed,
+not a measurement, and we pre-committed in writing that it would not replace 590.2.
 
 **Limitations, stated plainly.** Two, and we decline to soften either.
 

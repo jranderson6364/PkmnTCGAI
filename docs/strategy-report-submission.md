@@ -158,17 +158,17 @@ can quote the swing but not a CI on it. `[FIG-placebo]`
 **5.2 An exposure audit, and a power model.** We uploaded the same agent code five times
 (two verified byte-identical, SHA-256 `acef3750…`):
 
-| games | 37 | 45 | 173 | 202 | 306 |
+| games | 34 | 42 | 170 | 199 | 357 |
 |---|---|---|---|---|---|
-| score | 555.9 | 708.9 | 621.1 | 673.5 | 597.6 |
+| score | 555.9 | 708.9 | 621.1 | 673.5 | 590.2 |
 
 We first read the spread as an 88-point noise *floor* — a bar to clear. Wrong: ratings seed
 at a 600 floor and random-walk toward truth as games accumulate, making it a **convergence
 curve**. `[FIG-exposure]`
 
 **Which σ applies, stated explicitly — the two estimates disagree, and that disagreement
-*is* the finding.** From the three ≥173-game ships, σ̂ = **39** (df 2), giving SE = 55 and a
-**minimum detectable effect of ~154 points at 80% power.** From the two <50-game ships,
+*is* the finding.** From the three ≥170-game ships, σ̂ = **42** (df 2), giving SE = 60 and a
+**minimum detectable effect of ~167 points at 80% power.** From the two <50-game ships,
 σ̂ = **108** (df 1), giving SE = 153.
 
 **5.3 What that did to our best result.** We shipped a 2-ply conservative-override search
@@ -177,8 +177,8 @@ real ladder win, never asking how many games it rested on. Both sides had played
 
 | pair | games/side | search | control | Δ | vs its regime's σ |
 |---|---|---|---|---|---|
-| placeholder | ~40 | 750.7 | 555.9 | **+194.8** | 1.3 SE, p ≈ 0.20 |
-| belief | ~310 | 571.8 | 597.6 | **−25.8** | 0.5 SE, p ≈ 0.64 |
+| placeholder | ~37 | 750.7 | 555.9 | **+194.8** | 1.3 SE, p ≈ 0.20 |
+| belief | ~353 | 580.3 | 590.2 | **−9.9** | 0.2 SE, p ≈ 0.87 |
 
 Both are consistent with zero. **The load-bearing dependency, stated plainly: judged
 against the high-exposure σ, +194.8 would read 3.5 SE and survive.** Our retraction rests
@@ -218,9 +218,9 @@ one Weakness is *structurally* exposed, and no piloting fixes it.
 
 ## 7. Final agent, and the comparison we owe the reader
 
-**Our final agent is the hand-authored heuristic at 597.6 over 306 ladder games**, rank
-3756 of 6721. It holds the final slot because it is our most-exposed submission; re-shipping
-would reset exposure to ~85 games, below the point where the number means anything.
+**Our final agent is the hand-authored heuristic at 590.2 over 357 ladder games**, rank
+3750 of 6830 — our most-exposed read, and the only figure we defend. A closing re-ship
+evicted the search variant; its 600 is a seed, not a measurement.
 
 **And the comparison that matters most.** Two public, forkable notebooks pilot *our own
 deck* at **778.2 and 739.7** — roughly 180 points above us, or 1.2× our own MDE. So unlike
@@ -238,7 +238,13 @@ that would have said so in week one.
 
 ## Local notes (not submitted)
 
-**Last updated:** 2026-08-11 (revision 5 — cut to the cap on the STRICT reading:
+**Last updated:** 2026-08-15 (revision 6 — final ladder numbers folded in: champion
+**590.2 over 357 games**, rank 3750/6830; σ̂ 42 / SE 60 / MDE ≈167; the belief-search
+pair re-read at −9.9 (0.2 SE) at ~353 games/side; all five exposure counts corrected
+by −3; §7 records the closing one-copy re-ship. **1,997 words on the STRICT reading**,
+3 words of slack — re-run `tools/wordcount.py` after any edit. Revision 5 notes follow.)
+
+**Revision 5** (2026-08-11) — cut to the cap on the STRICT reading:
 **1,999 words counting table text**, verified by `tools/wordcount.py`, which now fails
 (exit 1) on overage so this cannot silently regress. Slack is 1 word — re-run the tool
 after any edit. Cuts came from duplication, not substance: the Summary table went (every

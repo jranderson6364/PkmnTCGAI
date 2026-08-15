@@ -4,11 +4,188 @@
 plain English, result with numbers, decision, report relevance. In September the
 final report is assembled from this file — nothing gets retrofitted. Newest first.*
 
-**Last updated:** 2026-08-11 (episode counts explain the publicScore noise band and
-falsify the project's headline claim: `publicScore` converges with game exposure,
-v33-belief's "776.2" was a low-exposure read whose converged value is 571.8 at
-n=311, v32-placeholder's 750.7 rests on 43 games, and the only exposure-matched
-high-power search-vs-heuristic test on the ladder reads −25.8. See the top entry.)
+**Last updated:** 2026-08-15 (final ladder submission. The champion's ELO
+discrepancy is reconciled — the competing figures are one convergence curve, and
+the defensible number is **590.2 at n=357 public games**; v29d re-shipped as
+`55534454`, COMPLETE, validated. See the top entry.)
+
+---
+
+## 2026-08-15 — Champion ELO reconciled, and the final ladder submission: v29d, chosen under a measured noise model
+
+**Why this entry exists.** Two jobs, one session: (1) settle which of the many
+"ELO" figures attached to the shipped champion is defensible and record it, and
+(2) rebuild, validate, and ship the final ladder submission before the
+2026-08-16 23:59 UTC close, with the choice of *which bytes* argued rather than
+assumed. Both are report material — §4.4 (evaluation validity) and the new
+shipped-agent section respectively.
+
+### Part 1 — The ELO discrepancy is not a discrepancy: it is one convergence curve
+
+**The apparent contradiction.** The champion (v29d, submission `54939468`, the
+submission the leaderboard scores the team on) has been recorded at 600.0, 645.1,
+597.6, and now 590.2. Adjacent in the docs sit 776.2, 750.7, 708.9, 673.5, 621.1,
+555.9, and a user-reported "ladder Elo ~880–900". Read as a set, these look like a
+broken instrument.
+
+**Method.** Pulled `kaggle competitions episodes <id>` for all eight live
+submissions — the check this project's own standing rule mandates before *ever*
+comparing two publicScores — and re-derived the noise model from the byte-identical
+ships.
+
+| submission | code | publicScore | public games |
+|---|---|---|---|
+| `54939468` | **v29d (champion)** | **590.2** | **357** |
+| `54939465` | v33 = v30+v31 + 2-ply belief search | 580.3 | 349 |
+| `54481189` | v29d | 673.5 | 199 |
+| `54760877` | v29d | 621.1 | 170 |
+| `54766181` | v30-exp | 636.3 | 170 |
+| `54760870` | v29d | 708.9 | 42 |
+| `54937110` | v32 = v30+v31 + 2-ply placeholder search | 750.7 | 40 |
+| `54937108` | v29d | 555.9 | 34 |
+
+**Resolution — each competing figure is accounted for, none survives as a rival:**
+
+| figure | what it actually is |
+|---|---|
+| **600.0** | the fresh-submission *seed*. Not a measurement — every ship in project history starts here |
+| **645.1** (07-26) | the same submission at intermediate exposure, mid-convergence |
+| **597.6** (08-11) | the same submission at **303** games |
+| **590.2** (08-15) | the same submission at **357** games — Δ**−7.4** over +54 games |
+| **776.2 / 628.0 / 571.8 / 580.3** | **not the champion at all** — this is v33-belief (`54939465`), whose own arc converged 776.2 → 580.3 at n=349. Retracted 2026-08-11; a 4th read now confirms it |
+| **750.7** | v32-placeholder, **frozen at 40 games** since it was displaced 2026-07-24 after 2h33m |
+| **708.9 / 555.9** | v29d copies at **42** and **34** games — the two extremes of the "identical-code band" are the two lowest-exposure ships, which is the exposure artifact itself, not a rival estimate |
+| **673.5 / 621.1** | v29d copies at 199 / 170 games — same code, mid exposure |
+| **~880–900 "ladder Elo"** | user-reported UI reads from **2026-07-03**, for **v25c** (a different agent), in a pre-convergence era. Not comparable; retained only as history |
+
+**The −7.4 is not a conflict.** Recomputing σ̂ from the three byte-identical ships
+at ≥170 games (590.2, 621.1, 673.5): **σ̂ = 42.1** — an independent replication of
+the 2026-08-11 σ̂ = 38.9 on a partly-refreshed sample. Δ7.4 is **0.18 σ̂**, and the
+two reads are not even independent draws: they share 303 of their 357 games.
+Updated power model:
+
+| quantity | 2026-08-11 | 2026-08-15 |
+|---|---|---|
+| σ̂ (byte-identical ships ≥170 games) | 38.9 | **42.1** |
+| SE of a difference between two reads | 55.0 | **59.5** |
+| 95% CI on a difference | ±107.7 | **±116.7** |
+| Minimum detectable effect @ 80% power | ≈154 | **≈167** |
+
+**DEFENSIBLE NUMBER: `590.2` at n=357 public games.** It is the highest-exposure
+read in project history, it is Kaggle-published, and it is the figure the
+leaderboard actually uses for the team (rank **3750 / 6830**; top-8 cutoff
+**1189.5**). Every other figure above is either a lower-exposure read of the same
+code, a seed, or a different agent. **Cite 590.2 (n=357). Do not cite 776.2,
+750.7, 708.9, or ~880.**
+
+**A small correction to the 2026-08-11 counts, logged for the FIG-exposure axis.**
+That entry's episode counts were each inflated by exactly **+3** (it counted the
+validation episode plus two trailing non-data lines as public games). Confirmed by
+six frozen submissions all reading exactly −3 today (43→40, 37→34, 202→199, 45→42,
+173→170, 173→170). Corrected: v29d was at **303** games on 08-11, not 306; v33 at
+**308**, not 311; v32 at **40**, not 43. No conclusion changes — the exposure
+regimes and orderings are identical — but the figure's x-axis should use the
+corrected counts.
+
+**The search null replicates.** The exposure-matched search-vs-heuristic test now
+has a second reading: v33-belief 580.3 (n=349) vs its same-minute byte-identical
+v29d backstop 590.2 (n=357) = **−9.9**, i.e. **0.17 SE, p ≈ 0.87**. The 08-11
+reading of the same pair was −25.8 (0.47 SE). Both are consistent with zero, and
+the wobble between them is itself residual noise. **The 2-ply override search
+still shows no detectable ladder gain**; the 2026-08-11 retraction of
+"search is a confirmed ladder lever" stands, now on two readings instead of one.
+
+### Part 2 — Champion justification: why v29d is the final ladder submission
+
+**The candidate set was not obvious, and the working tree was a trap.** The repo's
+`main.py` is **1510 lines** — v30-exp *plus* the v31 `opp_tank_unreachable` edit. The
+champion v29d is **1460** lines (archive SHA `acef3750`). A naive
+`tar czf submission.tar.gz main.py deck.csv` would have shipped 50 lines of code
+that has never been on the ladder in unwrapped form, ~29h before close, with no
+possibility of reading a result.
+
+**Step 1 — the ladder cannot discriminate any candidate from v29d.** Every
+available comparison, tested against the σ̂ = 42.1 model above:
+
+| comparison | Δ | in SE | verdict |
+|---|---|---|---|
+| v30-exp 636.3 (n=170) vs v29d 621.1 (n=170) — *exactly exposure-matched* | +15.2 | 0.26 | null (p ≈ 0.80) |
+| v33 580.3 (n=349) vs v29d 590.2 (n=357) | −9.9 | 0.17 | null (p ≈ 0.87) |
+| v32 750.7 (n=40) vs v29d 555.9 (n=34) | +194.8 | ~1.27 | low-exposure regime; already retracted 08-11 |
+
+MDE is ≈167 points; the largest effect any of these candidates could plausibly
+carry is ~25. **The ladder is structurally unable to pick between them**, so
+ladder score cannot be the tie-break.
+
+**Step 2 — documented gate status is the tie-break, and the set is not symmetric.**
+
+| candidate | pre-registered gate status |
+|---|---|
+| **v29d** | **no failed gate.** It is the artifact the 2026-07-08 revert rule *selected* when the endgame search failed its anchor gate (lucario 73.0%±6.2%, abomasnow 75.0%±6.0% vs a ≥88% bar) |
+| v30-exp | mirror A/B 51.5% [46.6, 56.4] n=400 — **adopt bar NOT met**; shipped as an explicit experimental read whose revert rule read 34.5 below the v29d floor and was never executed |
+| **v31** (`opp_tank_unreachable`) | **FAILED its own pre-registered gate** — grimmsnarl 33.9% vs a 42.5% baseline — revert never executed. The only component in the set with *affirmative evidence of harm* |
+| v33 / v32 search | no detectable gain (above), and both carry v31 inside them |
+
+**Decision: ship v29d bytes.** When the primary instrument cannot discriminate, the
+defensible choice is the artifact with the most exposure and zero failed gates —
+not the newest code. Shipping the working tree would have put gate-failed code on
+the ladder unreadable-by-close, which is precisely what Design Principle #1 forbids.
+
+**Step 3 — exactly ONE copy, and why that number is load-bearing.** Counting pair
+before: {v33 580.3 @349, v29d 590.2 @357}. After one copy: **{v29d 590.2 @357,
+fresh v29d @~0}**. One copy *evicts the weaker v33* while **retaining the
+357-game read** in the pair — weakly dominant under both scoring
+interpretations (max-of-latest-2 keeps 590.2 as a floor; latest-only swaps
+identical code for identical code). Two copies would have discarded the 357-game
+read for two near-zero-exposure reads: strictly worse under max-of-latest-2, no
+better under latest-only. Verified post-ship: the pair is
+{`55534454` 600.0, `54939468` 590.2}, v33 evicted.
+
+**Step 4 — PRE-COMMITMENT against the exposure trap (registered before any read).**
+The fresh copy `55534454` seeds at **600.0**. That is a seed, not a measurement,
+and it will random-walk with exposure like every ship before it. **The champion's
+cited strength remains 590.2 at n=357 in every document regardless of what
+`55534454` reads at close.** Registered explicitly because this project has twice
+mistaken a low-exposure read for a result (2026-07-05 age-confound; 2026-07-23/26
+the "776.2 champion"). A fresh 600.0 must not overwrite 590.2 in `CLAUDE.md`,
+`MEMORY.md`, or the report.
+
+**Ship record.** `55534454`, uploaded 2026-08-15 19:05 UTC,
+`SubmissionStatus.COMPLETE`, validation episode `93394130` COMPLETED clean.
+Content-identical to the 4×-shipped champion package (`diff -r` against
+`training/v29d_reship.tar.gz`, SHA `acef3750`). **End-to-end validation from the
+EXTRACTED tarball** (not the repo) via Kaggle's real loader —
+`get_last_callable` on the raw string, repo off `sys.path`, no agent modules
+pre-imported, `__file__` asserted absent from the source: **5 self-play +
+5 vs-lucario `env.run` games, 10/10 DONE, 0 agent errors.** This protocol exists
+because two prior ships (`54439688`, `54624481`) passed importlib-based local
+tests and then ERRORED on the real validation episode.
+
+**How to reproduce the shipped agent (the tarballs are gitignored, so this was
+worth pinning down).** The champion's `main.py` is byte-equal to the tracked
+`training/baselines/v29d_pre_rescue.py` **except for a leading UTF-8 BOM and a
+trailing newline** in the tracked copy — verified by `diff` (9 lines, both on
+line 1 / EOF, no logic difference). The confusingly-named baseline *is* the
+champion source. **The BOM is not cosmetic**: Kaggle execs the submitted
+`main.py` from a raw string, and a leading `﻿` in that string is a
+`SyntaxError`, so a future re-ship must strip it — the shipped tarball has no
+BOM. `deck.csv` is the repo copy unchanged. Repo `main.py` is *not* the champion
+and is deliberately left at v30-exp+v31 (reverting it would mutate a base with
+no gate evidence, per the 2026-07-26 decision).
+
+**Honest ceiling — stated, not buried.** v29d is the champion of *our candidate
+set*, not of the ladder. 590.2 at rank 3750/6830 against a top-8 cutoff of
+1189.5; two *free public forks of our own deck* pilot it 150–190 points better.
+That gap is ~600 points ≈ **3.6× MDE** — real, measurable, well outside the noise
+band, and we did not close it. This is the §4.4 claim in its final form:
+**noise was binding at the scale of the improvements we could engineer (~25
+points), never at the scale of the gap to the leaders.**
+
+**Report relevance.** Part 1 is the capstone of §4.4 and fixes the FIG-exposure
+x-axis; the 590.2 figure replaces every prior champion-score citation. Part 2 is
+the shipped-agent section's decision narrative — a worked example of choosing
+under a *measured* MDE, with gate status as the tie-break when the instrument
+cannot resolve the candidates. **The ladder is closed for this project.**
 
 ---
 

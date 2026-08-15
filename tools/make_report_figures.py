@@ -34,8 +34,10 @@ S1 = "#2a78d6"  # blue
 S2 = "#eb6834"  # orange
 GRID = "#e3e2dd"
 
-# Five uploads of one 24,857-byte tarball, SHA-256 acef3750... (report-log 2026-08-11)
-IDENTICAL = [(37, 555.9), (45, 708.9), (173, 621.1), (202, 673.5), (306, 597.6)]
+# Five uploads of one 24,857-byte tarball, SHA-256 acef3750... (report-log 2026-08-15).
+# Counts are EPISODE_TYPE_PUBLIC lines only; the 2026-08-11 figures were each +3 too
+# high (they also counted the validation episode and two footer lines).
+IDENTICAL = [(34, 555.9), (42, 708.9), (170, 621.1), (199, 673.5), (357, 590.2)]
 SEED_FLOOR = 600.0
 LOW_CUT = 100  # games; below this the rating has not converged
 
@@ -138,9 +140,12 @@ def fig_exposure():
     lo = [(g, s) for g, s in IDENTICAL if g < LOW_CUT]
     hi = [(g, s) for g, s in IDENTICAL if g >= LOW_CUT]
 
-    for pts, colour, label in ((lo, S2, "153-point spread"), (hi, S1, "76-point spread")):
+    # spreads are COMPUTED, not captioned by hand -- a data edit cannot silently
+    # leave a stale number in the label (the 2026-08-15 refresh caught exactly that)
+    for pts, colour in ((lo, S2), (hi, S1)):
         ys = [s for _, s in pts]
         xs = [g for g, _ in pts]
+        label = f"{max(ys) - min(ys):.0f}-point spread"
         pad = 14
         ax.add_patch(
             plt.Rectangle(
@@ -187,7 +192,7 @@ def fig_exposure():
 
     ax.set_xlabel("ladder games played", fontsize=10, color=INK_2)
     ax.set_ylabel("publicScore", fontsize=10, color=INK_2)
-    ax.set_xlim(0, 345)
+    ax.set_xlim(0, max(g for g, _ in IDENTICAL) + 35)
     ax.set_ylim(520, 765)
     path = os.path.join(OUT, "fig-exposure.png")
     fig.savefig(path, dpi=200, facecolor=SURFACE)

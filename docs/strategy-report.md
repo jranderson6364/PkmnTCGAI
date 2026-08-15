@@ -208,11 +208,10 @@ content-identical to the copy already sitting at 590.2 (`diff -r`, same
 `main.py`, same `deck.csv`). Nothing about the agent changed; only its exposure did.
 We had registered our refusal of that number in writing *before* pulling it, which
 is the only reason it reads as evidence here rather than as a result we would have
-been tempted to keep. It also settles a rule we could not previously observe: the
-team score tracks the **most recent** submission, not the best of the counting pair.
-The uncomfortable corollary is that **our own final public standing is itself a
-low-exposure read** — the ladder closed with that copy far short of 357 games — so we
-neither claim it nor disown it, and we report the converged 590.2 instead.
+been tempted to keep. The uncomfortable corollary is that **our own final public
+standing is itself a low-exposure read** — the ladder closed with that copy far short
+of 357 games — so we neither claim it nor disown it, and we report the converged
+590.2 instead.
 `[FIG-exposure]` publicScore vs games played, five byte-identical submissions.
 
 ### 4.2 Local search evaluation is contaminated — a placebo control
@@ -348,11 +347,10 @@ candidates, so **gate status rather than score was the defensible tie-break** �
 application of §4's own thesis to our last decision. We pre-committed in writing that
 the fresh copy's score would not replace 590.2 — and then it read 770.0 on two games
 (§4.1), which is why that pre-commitment was worth making rather than merely worth
-saying. One caveat we owe the reader: since the score follows the latest submission
-rather than the pair's best, the "keep the 357-game read as a floor" half of our
-one-copy rationale was worthless; only the eviction argument did any work. The
-decision was right, half its reasoning was not, and we would rather print that than
-tidy it.
+saying. One copy rather than two was chosen because it is the option that is correct
+under *either* scoring rule — we never established whether the public standing takes
+the latest submission or the better of the two, and the final read cannot tell us,
+since both rules predict the same number for the pair we ended on.
 
 **Limitations, stated plainly.** Two, and we decline to soften either.
 

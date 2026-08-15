@@ -191,12 +191,18 @@ count on `55534454`: **2 public games.**
 **This is not an improvement, and the code proves it.** `55534454` is
 content-identical to `54939468` — same `main.py`, same `deck.csv`, verified by
 `diff -r`. A +179.8-point swing on identical bytes, off two games, is the
-convergence curve doing exactly what §4.1 says it does. It also confirms the
-scoring rule empirically: **the team score follows the LATEST submission**, not
-the max of the counting pair (770.0 is the fresh copy's, not the 590.2 or 580.3
-already in hand) — resolving the "max-of-latest-2 vs latest-only" question that
-was recorded as degenerate/unresolvable on 2026-08-11, because for the first time
-the later ship is the *higher* one and the two rules finally disagree.
+convergence curve doing exactly what §4.1 says it does.
+
+**CORRECTION (caught in review, same session, before this entry was final).** A
+first draft of this addendum claimed the read "resolves" the max-of-latest-2 vs
+latest-only question logged as degenerate on 2026-08-11. **It does not.** The pair
+is {770.0, 590.2}: latest-only predicts 770.0, and max-of-latest-2 predicts
+max(770.0, 590.2) = 770.0. **Both rules predict the same number, so the read
+carries no information about which is in force** — it would have discriminated
+only if the fresh copy had come in *below* 590.2. The question stays open, exactly
+as recorded on 08-11. Logging the slip rather than silently deleting it because it
+is the same error class this entry is about: inferring a mechanism from a
+measurement that cannot distinguish it.
 
 **Consequences, stated before anyone gets attached to 770.0:**
 1. **The defensible figure is still 590.2 at n=357.** The Step-4 pre-commitment
@@ -209,11 +215,12 @@ the later ship is the *higher* one and the two rules finally disagree.
    public standing is therefore *itself* an exposure artifact — in either
    direction. This is a limitation of the competition's own metric, and the
    report should say so plainly rather than claiming or disowning the number.
-3. **The one-copy decision is retroactively confirmed as correct** but for a
-   reason worth writing down: because scoring is latest-only, the eviction
-   argument was the *load-bearing* one and the "keep the 357-game read as a
-   floor" argument was worth nothing. Two copies would have been no worse than
-   one. The decision was right; half its stated rationale was not.
+3. **The one-copy decision stands, and its rationale is untouched.** Both stated
+   arguments survive *because* the scoring rule is still unknown: under
+   latest-only the eviction did the work, under max-of-latest-2 the retained
+   357-game read is a floor. One copy is the choice that is correct under
+   either rule, which is precisely why it was chosen without needing to know
+   which one applies.
 
 **Report relevance — this is the best single exhibit the project owns.** Every
 prior exposure demonstration required the reader to accept a comparison across

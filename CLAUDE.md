@@ -100,9 +100,10 @@ code. That is the convergence curve, not an improvement; it is also the
 project's single best exhibit for it (report-log 2026-08-15 Part 3). The
 pre-commitment stands: **whatever `55534454` reads at close, including at
 close, does not replace 590.2 here, in `MEMORY.md`, or in the report.**
-Also confirmed empirically by that read: **the team score follows the LATEST
-submission, not the max of the counting pair.** Full reconciliation:
-`docs/report-log.md` **2026-08-15** (top).
+The max-of-latest-2 vs latest-only question remains **OPEN** — the final pair
+{770.0, 590.2} yields 770.0 under both rules, so it does not discriminate (a
+first draft wrongly claimed it did; see the CORRECTION in Part 3). Full
+reconciliation: `docs/report-log.md` **2026-08-15** (top).
 
 **>>> READ `docs/report-log.md` 2026-08-15 AND 2026-08-11 BEFORE TRUSTING ANY
 LADDER NUMBER IN THIS FILE.** Episode counts

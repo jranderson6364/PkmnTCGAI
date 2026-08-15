@@ -181,11 +181,54 @@ band, and we did not close it. This is the §4.4 claim in its final form:
 **noise was binding at the scale of the improvements we could engineer (~25
 points), never at the scale of the gap to the leaders.**
 
-**Report relevance.** Part 1 is the capstone of §4.4 and fixes the FIG-exposure
-x-axis; the 590.2 figure replaces every prior champion-score citation. Part 2 is
-the shipped-agent section's decision narrative — a worked example of choosing
-under a *measured* MDE, with gate status as the tie-break when the instrument
-cannot resolve the candidates. **The ladder is closed for this project.**
+### Part 3 — ADDENDUM, 20 minutes post-ship: the pre-commitment pays off immediately
+
+**The thesis validated itself on our own final ship, live.** A leaderboard pull
+taken minutes after `55534454` went COMPLETE shows the team at **770.0, rank
+1162 / 6831** — up **+179.8 points and 2,588 places** from 590.2 / 3750. Episode
+count on `55534454`: **2 public games.**
+
+**This is not an improvement, and the code proves it.** `55534454` is
+content-identical to `54939468` — same `main.py`, same `deck.csv`, verified by
+`diff -r`. A +179.8-point swing on identical bytes, off two games, is the
+convergence curve doing exactly what §4.1 says it does. It also confirms the
+scoring rule empirically: **the team score follows the LATEST submission**, not
+the max of the counting pair (770.0 is the fresh copy's, not the 590.2 or 580.3
+already in hand) — resolving the "max-of-latest-2 vs latest-only" question that
+was recorded as degenerate/unresolvable on 2026-08-11, because for the first time
+the later ship is the *higher* one and the two rules finally disagree.
+
+**Consequences, stated before anyone gets attached to 770.0:**
+1. **The defensible figure is still 590.2 at n=357.** The Step-4 pre-commitment
+   above was registered *before* this read and it holds. 770.0 rests on 2 games
+   against a σ̂ that is ~108 even at 40 games; at n=2 it is not a measurement of
+   anything. Do not cite it, do not put it in the report, do not update
+   `MEMORY.md` with it.
+2. **Whatever the ladder shows at close is a low-exposure read**, because there
+   are ~29 hours left and the fresh copy will not approach 357 games. The final
+   public standing is therefore *itself* an exposure artifact — in either
+   direction. This is a limitation of the competition's own metric, and the
+   report should say so plainly rather than claiming or disowning the number.
+3. **The one-copy decision is retroactively confirmed as correct** but for a
+   reason worth writing down: because scoring is latest-only, the eviction
+   argument was the *load-bearing* one and the "keep the 357-game read as a
+   floor" argument was worth nothing. Two copies would have been no worse than
+   one. The decision was right; half its stated rationale was not.
+
+**Report relevance — this is the best single exhibit the project owns.** Every
+prior exposure demonstration required the reader to accept a comparison across
+*different* submissions shipped at *different* times. This one is a single agent,
+identical bytes, 20 minutes apart, +179.8 points, and we published the
+pre-registration that refuses the number *before* seeing it. It belongs in §4.1
+next to FIG-exposure as the closing datapoint, and in §6 as the reason our own
+final standing must be read with the same suspicion we applied to everything else.
+
+**Report relevance (Parts 1–2).** Part 1 is the capstone of §4.4 and fixes the
+FIG-exposure x-axis; the 590.2 figure replaces every prior champion-score
+citation. Part 2 is the shipped-agent section's decision narrative — a worked
+example of choosing under a *measured* MDE, with gate status as the tie-break
+when the instrument cannot resolve the candidates. **The ladder is closed for
+this project.**
 
 ---
 

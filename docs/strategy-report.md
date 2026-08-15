@@ -199,6 +199,20 @@ floor and random-walks toward its true value as games accumulate:
 59.5, MDE ≈ 167 at 80% power). A "noise floor" invites you to
 clear a bar; a convergence curve tells you that **two scores of unequal exposure are
 not comparable at all**, which is a much stronger and much more inconvenient claim.
+
+**The demonstration we did not have to construct.** At the ladder's close we
+re-shipped this same agent one final time. Twenty minutes later our public standing
+read **770.0, rank 1162 / 6831** — up **+179.8 points and 2,588 places** from
+590.2 / 3750. The new submission had played **two games**, and it is
+content-identical to the copy already sitting at 590.2 (`diff -r`, same
+`main.py`, same `deck.csv`). Nothing about the agent changed; only its exposure did.
+We had registered our refusal of that number in writing *before* pulling it, which
+is the only reason it reads as evidence here rather than as a result we would have
+been tempted to keep. It also settles a rule we could not previously observe: the
+team score tracks the **most recent** submission, not the best of the counting pair.
+The uncomfortable corollary is that **our own final public standing is itself a
+low-exposure read** — the ladder closed with that copy far short of 357 games — so we
+neither claim it nor disown it, and we report the converged 590.2 instead.
 `[FIG-exposure]` publicScore vs games played, five byte-identical submissions.
 
 ### 4.2 Local search evaluation is contaminated — a placebo control
@@ -331,8 +345,14 @@ tree, whose one uncommitted heuristic edit had **failed its own pre-registered g
 (33.9% vs a 42.5% baseline) and was never reverted: with an MDE of ~167 points and
 every candidate difference under 16, the ladder could not discriminate the
 candidates, so **gate status rather than score was the defensible tie-break** — an
-application of §4's own thesis to our last decision. The fresh copy's 600 is a seed,
-not a measurement, and we pre-committed in writing that it would not replace 590.2.
+application of §4's own thesis to our last decision. We pre-committed in writing that
+the fresh copy's score would not replace 590.2 — and then it read 770.0 on two games
+(§4.1), which is why that pre-commitment was worth making rather than merely worth
+saying. One caveat we owe the reader: since the score follows the latest submission
+rather than the pair's best, the "keep the 357-game read as a floor" half of our
+one-copy rationale was worthless; only the eviction argument did any work. The
+decision was right, half its reasoning was not, and we would rather print that than
+tidy it.
 
 **Limitations, stated plainly.** Two, and we decline to soften either.
 

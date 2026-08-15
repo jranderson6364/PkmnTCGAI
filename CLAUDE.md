@@ -94,9 +94,15 @@ not ship again).
 **3750 / 6830**. Cite this and nothing else. NOT 776.2 (that was v33, which
 converged to 580.3 @ n=349), NOT 750.7 (v32, frozen at 40 games), NOT
 708.9/555.9 (v29d copies at 42/34 games), NOT ~880–900 (v25c UI reads from
-2026-07). **`55534454` seeds at the 600.0 floor — a SEED, NOT a
-measurement; it must never overwrite 590.2 here, in `MEMORY.md`, or in the
-report.** Full reconciliation: `docs/report-log.md` **2026-08-15** (top).
+2026-07). **AND NOT `55534454`'s live number** — 20 minutes post-ship it read
+**770.0 (rank 1162), on TWO games**, i.e. +179.8 points on byte-identical
+code. That is the convergence curve, not an improvement; it is also the
+project's single best exhibit for it (report-log 2026-08-15 Part 3). The
+pre-commitment stands: **whatever `55534454` reads at close, including at
+close, does not replace 590.2 here, in `MEMORY.md`, or in the report.**
+Also confirmed empirically by that read: **the team score follows the LATEST
+submission, not the max of the counting pair.** Full reconciliation:
+`docs/report-log.md` **2026-08-15** (top).
 
 **>>> READ `docs/report-log.md` 2026-08-15 AND 2026-08-11 BEFORE TRUSTING ANY
 LADDER NUMBER IN THIS FILE.** Episode counts

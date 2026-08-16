@@ -8,7 +8,7 @@ not part of the submission.*
 ## Subtitle
 
 *We built a placebo control and an exposure audit for this competition's own leaderboard.
-They put its minimum detectable effect at ~150 rating points — larger than every
+They put its minimum detectable effect at ~170 rating points — larger than every
 improvement we attempted, including the one we announced.*
 
 ---
@@ -28,30 +28,29 @@ teacher."
 
 **Powerful Hand places damage counters**, so it ignores Weakness, Resistance and damage
 reduction. The only text that stops it is "prevent all effects of attacks" — **Mist
-Energy** and **Rock Fighting Energy**. Nothing else in the format walls us, which is why
-Crustle's ex-blocking ability is irrelevant to us and why our answer to a wall is energy
-removal, not more damage.
+Energy** and **Rock Fighting Energy**. Nothing else in the format walls us, so our answer
+to a wall is energy removal, not more damage.
 
-Hand size is both resource and damage stat, so the deck runs no Professor's Research and
-no Iono — they are damage cuts. It draws in increments: Kadabra +2 and Alakazam +3 on
-evolution, Dudunsparce's Run Away Draw for 3.
+Hand size is both resource and damage stat, so no Professor's Research and no Iono — they
+are damage cuts. Draw comes in increments: Kadabra +2, Alakazam +3 on evolution,
+Dudunsparce's Run Away Draw for 3.
 
 **Key cards.**
 
 - **Telepath Psychic ×4** (vs Basic Psychic ×2) — pays the attack cost *and* benches 2 Abra
   on attach: energy and development in one card.
 - **Enriching Energy ×1 → Dudunsparce only.** Colorless, so it *cannot* pay Powerful Hand's
-  cost and never goes on Alakazam. Run Away Draw shuffles Dudunsparce and the Enriching
-  back, re-attaching and re-drawing the same ACE SPEC all game.
+  cost. Run Away Draw shuffles both back, re-attaching and re-drawing the same ACE SPEC all
+  game.
 - **Enhanced Hammer ×2** — the *only* real answer to a wall: strip the Special Energy.
-- **Rare Candy ×3** (skip Kadabra when racing); **Sacred Ash ×1** (recover the line from
-  discard); **Fezandipiti ex ×1** — a deliberate 2-prize liability in an otherwise
-  single-prize list, accepted for Flip the Script (draw 3 after a KO).
+- **Rare Candy ×3** (skip Kadabra when racing); **Sacred Ash ×1** (recover the line);
+  **Fezandipiti ex ×1** — a deliberate 2-prize liability in a single-prize list, accepted
+  for Flip the Script (draw 3 after a KO).
 
-**The trade, measured.** Prize-trade efficiency **2.35** — prizes taken per prize
-conceded — bought with the pool's slowest setup (first attack turn **6.0** vs 2.4–4.5).
-The simplification pays for itself in consistency: a **22.2% mulligan rate off 11 Basics,
-lowest of the five bake-off decks.** Only **~9% of games** carry a wall at all.
+**The trade, measured.** Prize-trade efficiency **2.35** (prizes taken per prize conceded),
+bought with the pool's slowest setup (first attack turn **6.0** vs 2.4–4.5) and repaid in
+consistency: the **lowest mulligan rate of the five bake-off decks, 22.2% off 11 Basics.**
+Only **~9% of games** carry a wall at all.
 
 **A deck decision we got wrong, measured.** Night Stretcher, the format's *top*
 winner-correlated card, should fix our worst failure mode — board-thinning, where 10 of 27
@@ -69,14 +68,14 @@ full round-robin, 200 games per pairing:
 
 Below a pilot-competence floor deck identity never expresses — matches collapse into
 deck-out races. **Deck strength is not a property of the deck but of the deck–pilot pair.**
-Hence the co-design, and the first sign our instruments measured something other than we
-assumed.
+Hence the co-design, and the first sign our instruments measured something we did not
+intend.
 
 ---
 
 ## 3. The agent we ship
 
-A 1,510-line hand-authored policy — the only thing here that survived contact with the
+A 1,460-line hand-authored policy — the only thing here that survived contact with the
 ladder. It scores every legal option and takes the argmax, so it degrades gracefully when a
 situation is unmodelled. Scoring is **phase-keyed** (a bench-fill correct on turn 2 is
 wasted tempo on turn 12) over **29 hand-set weights**; a CEM search over 61,440 games
@@ -91,14 +90,17 @@ failed to beat those weights, so we kept them — a failed search, not proof of 
   against 725 real replays — and the wall *response* is reactive, firing once the
   opponent's energy is visible.
 - **Override modes mined from real losses:** `desperation` (race rather than survive once
-  the opponent is 1–2 prizes out), `rescue_mode` (develop before a non-lethal attack in the
-  thinning regime — 19–23% recovery versus 7.9%), a bench-target priority that stopped it
-  retreating a fueled Alakazam for an empty support Pokémon, and `_safe_return`, a
-  guaranteed legal fallback on any exception.
+  the opponent is 1–2 prizes out), a bench-target priority that stopped it retreating a
+  fueled Alakazam for an empty support Pokémon, a threat gate against feeding unevolved
+  line pieces to an armed attacker, and `_safe_return`, a guaranteed legal fallback on any
+  exception.
 
-**One disclosure.** A late edit (`opp_tank_unreachable`) **failed its own pre-registered
-kill rule** — 33.9% against a 42.5% baseline — and the revert was never executed before
-the ladder closed. It is inside the shipped agent and inside every number in §4 and §6.
+**One disclosure, and what we did at the deadline.** Two later edits (`rescue_mode`,
+`opp_tank_unreachable`) live in our working tree; the second **failed its own pre-registered
+kill rule** — 33.9% against 42.5% — and was never reverted, so §4/§6 numbers measured after
+it carry it. **Our closing submission does not:** with the ladder unable to separate any
+candidate (§5.2), we shipped the older gate-clean bytes. Gate status beat recency, and the
+agent described here is the agent that ran.
 
 ---
 
@@ -108,8 +110,8 @@ the ladder closed. It is inside the shipped agent and inside every number in §4
 kill rule written before the run, n=100–400, seats alternated. `[FIG-graveyard]` plots the
 six measurable on one metric. Three more were judged on value-signal quality and also failed: an
 oracle critic at 62.5% sign-accuracy against a 65% bar, AlphaZero-style self-play at 0.566
-versus a 0.584 pre-training baseline, and IQL — which we count as **inconclusive**, since
-its 0.477 came from a corpus we later found defective and round 2 never ran. Deep
+versus a 0.584 pre-training baseline, and IQL, counted **inconclusive**: its 0.477 came
+from a corpus later found defective, and round 2 never ran. Deep
 Monte-Carlo is the cautionary one: 2.5% → 8.25% across four levers, then back to **3.0% at
 1.65× the data.**
 
@@ -152,8 +154,8 @@ Mirror-measured results are unaffected (the perturbation is symmetric) and a pul
 threshold gate we ran on a search agent is contaminated — including **the gauntlet gate on
 which we reverted our own endgame search** (73%/75% against an 88% bar). We cannot say
 whether that agent was good or bad: we retired it on a reading the instrument was not
-entitled to make. One honest gap: we **never recorded the per-opponent arm sizes**, so we
-can quote the swing but not a CI on it. `[FIG-placebo]`
+entitled to make. We **never recorded per-opponent arm sizes**, so we quote the swing
+without a CI. `[FIG-placebo]`
 
 **5.2 An exposure audit, and a power model.** We uploaded the same agent code five times
 (two verified byte-identical, SHA-256 `acef3750…`):
@@ -164,7 +166,9 @@ can quote the swing but not a CI on it. `[FIG-placebo]`
 
 We first read the spread as an 88-point noise *floor* — a bar to clear. Wrong: ratings seed
 at a 600 floor and random-walk toward truth as games accumulate, making it a **convergence
-curve**. `[FIG-exposure]`
+curve**. At the close we re-uploaded that identical tarball and watched it live: **770.0
+after 2 games, 651.8 after 42**, beside 588.5 for the copy at 370 — same bytes, same day, a
+180-point spread. `[FIG-exposure]`
 
 **Which σ applies, stated explicitly — the two estimates disagree, and that disagreement
 *is* the finding.** From the three ≥170-game ships, σ̂ = **42** (df 2), giving SE = 60 and a
@@ -180,21 +184,19 @@ real ladder win, never asking how many games it rested on. Both sides had played
 | placeholder | ~37 | 750.7 | 555.9 | **+194.8** | 1.3 SE, p ≈ 0.20 |
 | belief | ~353 | 580.3 | 590.2 | **−9.9** | 0.2 SE, p ≈ 0.87 |
 
-Both are consistent with zero. **The load-bearing dependency, stated plainly: judged
-against the high-exposure σ, +194.8 would read 3.5 SE and survive.** Our retraction rests
-on low-exposure reads being genuinely noisier — supported by the mechanism and by the
-pattern across all five ships, but directly by two points. It is an exposure-mismatch
-argument, not a power argument, and we would rather say so than let a table cell imply
-otherwise.
+Both are consistent with zero. **The load-bearing dependency: judged against the
+high-exposure σ, +194.8 would read 3.3 SE and survive.** Our retraction rests on
+low-exposure reads being genuinely noisier — supported by the mechanism and all five ships,
+but directly by two points. That is an exposure-mismatch argument, not a power argument.
 
 **5.4 Offline strength barely predicts ladder score.** We assembled four public agents of
-*known* ladder score (739.7–933.8), every scripted anchor we owned having read ≤6% against
-our champion. A single-reference fit looked usable (**R² = 0.537**); the full round-robin
+*known* ladder score (739.7–933.8), our scripted anchors all reading ≤6% against our
+champion. A single-reference fit looked usable (**R² = 0.537**); the full round-robin
 collapsed it to **R² = 0.004**, slope slightly negative — the panel ranks by matchup
 composition, not skill. The 2-ply search is the case in point: **+22pp in an offline mirror,
 nothing detectable on the ladder.** `[FIG-calibration]`
 
-None of §5.2 is Pokémon-specific: any leaderboard seeding entries at a floor and updating on
+None of §5.2 is Pokémon-specific: any leaderboard seeding at a floor and updating on
 accumulated matches behaves this way.
 
 ---
@@ -218,21 +220,21 @@ one Weakness is *structurally* exposed, and no piloting fixes it.
 
 ## 7. Final agent, and the comparison we owe the reader
 
-**Our final agent is the hand-authored heuristic at 590.2 over 357 ladder games**, rank
-3750 of 6830 — our most-exposed read, and the only figure we defend. A closing re-ship
-evicted the search variant; its 600 is a seed, not a measurement.
+**Our final agent is the hand-authored heuristic, converged at 590.2 over 357 ladder
+games** — our most-exposed read and the only figure we defend. Our closing standing is
+higher, on a fresh copy of the same bytes at a fraction of the exposure; by §5.2 that is
+not a measurement, so we decline to claim it. Applying the rule when it costs us is the
+point.
 
-**And the comparison that matters most.** Two public, forkable notebooks pilot *our own
-deck* at **778.2 and 739.7** — roughly 180 points above us, or 1.2× our own MDE. So unlike
-every improvement we attempted, **it is an effect our instrument can resolve** (we did not
-audit their exposure, so treat it as indicative). The honest reading is not that the
-leaderboard defeated us: **the pilot was the gap**, and it is the one ladder-scale effect
-we could measure.
+**The comparison that matters most.** Two public, forkable notebooks pilot *our own deck*
+at **778.2 and 739.7** — ~180 points above us, 1.2× our MDE, so unlike every improvement we
+attempted **it is an effect our instrument can resolve** (their exposure unaudited; treat as
+indicative). **The pilot was the gap** — the one ladder-scale effect we could measure.
 
-Noise was binding at the scale of the improvements we could engineer (~25 points), never at
-the scale of the gaps to better pilots (~180) or the top-8 cutoff (~550). Those gaps are
-real and we did not close them. What we hand the next competitor is the pair of instruments
-that would have said so in week one.
+Noise was binding at the scale of improvements we could engineer (~25 points), never at the
+gaps to better pilots (~180) or the top-8 cutoff (~550). Those gaps are real and we did not
+close them. What we hand the next competitor is the instruments that would have said so in
+week one.
 
 ---
 

@@ -160,9 +160,9 @@ without a CI. `[FIG-placebo]`
 **5.2 An exposure audit, and a power model.** We uploaded the same agent code five times
 (two verified byte-identical, SHA-256 `acef3750…`):
 
-| games | 34 | 42 | 170 | 199 | 357 |
+| games | 34 | 42 | 170 | 199 | 370 |
 |---|---|---|---|---|---|
-| score | 555.9 | 708.9 | 621.1 | 673.5 | 590.2 |
+| score | 555.9 | 708.9 | 621.1 | 673.5 | 588.5 |
 
 We first read the spread as an 88-point noise *floor*—a bar to clear. Wrong: ratings seed
 at a 600 floor and random-walk toward truth as games accumulate, making it a **convergence
@@ -171,8 +171,8 @@ after 2 games, 651.8 after 42**, beside 588.5 for the copy at 370—same bytes, 
 180-point spread. `[FIG-exposure]`
 
 **Which σ applies, stated explicitly—the two estimates disagree, and that disagreement
-*is* the finding.** From the three ≥170-game ships, σ̂ = **42** (df 2), giving SE = 60 and a
-**minimum detectable effect of ~167 points at 80% power.** From the two <50-game ships,
+*is* the finding.** From the three ≥170-game ships, σ̂ = **43** (df 2), giving SE = 61 and a
+**minimum detectable effect of ~170 points at 80% power.** From the two <50-game ships,
 σ̂ = **108** (df 1), giving SE = 153.
 
 **5.3 What that did to our best result.** We shipped a 2-ply conservative-override search
@@ -182,10 +182,10 @@ real ladder win, never asking how many games it rested on. Both sides had played
 | pair | games/side | search | control | Δ | vs its regime's σ |
 |---|---|---|---|---|---|
 | placeholder | ~37 | 750.7 | 555.9 | **+194.8** | 1.3 SE, p ≈ 0.20 |
-| belief | ~353 | 580.3 | 590.2 | **−9.9** | 0.2 SE, p ≈ 0.87 |
+| belief | ~360 | 580.3 | 588.5 | **−8.2** | 0.1 SE, p ≈ 0.89 |
 
 Both are consistent with zero. **The load-bearing dependency: judged against the
-high-exposure σ, +194.8 would read 3.3 SE and survive.** Our retraction rests on
+high-exposure σ, +194.8 would read 3.2 SE and survive.** Our retraction rests on
 low-exposure reads being genuinely noisier—supported by the mechanism and all five ships,
 but directly by two points. That is an exposure-mismatch argument, not a power argument.
 
@@ -220,7 +220,7 @@ one Weakness is *structurally* exposed, and no piloting fixes it.
 
 ## 7. Final agent, and the comparison we owe the reader
 
-**Our final agent is the hand-authored heuristic, converged at 590.2 over 357 ladder
+**Our final agent is the hand-authored heuristic, converged at 588.5 over 370 ladder
 games**—our most-exposed read and the only figure we defend. Our closing standing is
 higher, on a fresh copy of the same bytes at a fraction of the exposure; by §5.2 that is
 not a measurement, so we decline to claim it. Applying the rule when it costs us is the
@@ -241,8 +241,9 @@ week one.
 ## Local notes (not submitted)
 
 **Last updated:** 2026-08-15 (revision 6—final ladder numbers folded in: champion
-**590.2 over 357 games**, rank 3750/6830; σ̂ 42 / SE 60 / MDE ≈167; the belief-search
-pair re-read at −9.9 (0.2 SE) at ~353 games/side; all five exposure counts corrected
+**588.5 over 370 games** (refreshed 2026-08-16 from 590.2 @ 357 — Δ1.7, 0.04 σ̂ — so the
+report cites its own highest-exposure read, as §5.2 demands); σ̂ 43 / SE 61 / MDE ≈170;
+the belief-search pair re-read at −8.2 (0.1 SE) at ~360 games/side; exposure counts corrected
 by −3; §7 records the closing one-copy re-ship. **1,997 words on the STRICT reading**,
 3 words of slack—re-run `tools/wordcount.py` after any edit. Revision 5 notes follow.)
 

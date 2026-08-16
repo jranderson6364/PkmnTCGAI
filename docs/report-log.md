@@ -65,18 +65,37 @@ and Kaggle's counter is not visible to us, we unspaced 40 em dashes (standard US
 typography, not one word changed). Final: **rendered 1901, raw-markdown split 1998,
 strict 1999** — under on every reading.
 
-**Two open items handed to the user, both pre-deadline (Sep 13), neither blocking:**
-1. **Figures are not attached.** The body carries four callouts
-   (`[FIG-graveyard]`, `[FIG-placebo]`, `[FIG-exposure]`, `[FIG-calibration]`) and
-   the PNGs are built and current in `docs/figures/`, but Kaggle's media upload opens
-   a native OS file picker that browser automation must not trigger. Drag-and-drop
-   into the writeup's Media gallery is a ~30-second manual step and is worth doing —
-   Report Score (10%) explicitly rewards figures.
-2. **Refresh the champion figure near the deadline.** `54939468` has since read
-   **588.5 at n=370** (was 590.2 at n=357) — Δ1.7, i.e. **0.04 σ̂**, a non-event that
-   confirms convergence. The report cites 590.2 @ n=357, which is accurate as a
-   labelled point-in-time read; updating it to the final converged value in September
-   is the consistent move, since our whole thesis is that exposure governs the number.
+**Champion figure refreshed in the live writeup — the report now obeys its own rule.**
+A review flagged that §7 cited 590.2 @ n=357 while the same submission had moved to
+**588.5 @ n=370**. Δ1.7 is **0.04 σ̂**, a non-event — but the report's whole thesis is
+*cite the highest-exposure read*, so leaving it was the one place the document didn't
+practice what it preached. Updated in place (submission stays SUBMITTED; Kaggle offers
+"Update Submission" without unsubmitting) and the dependent statistics recomputed
+rather than left to drift:
+
+| quantity | was | now |
+|---|---|---|
+| champion | 590.2 @ n=357 | **588.5 @ n=370** |
+| σ̂ / SE of a difference | 42 / 60 | **43 / 61** |
+| MDE @ 80% power | ~167 | **~170** (matches the subtitle) |
+| belief search vs control | −9.9 (0.2 SE) @ ~353 | **−8.2 (0.1 SE) @ ~360** |
+| +194.8 against the high-exposure σ | 3.3 SE | **3.2 SE** |
+
+Still 1999/2000 strict, 1998 raw. Verified post-update: the live page contains
+"588.5 over 370", no longer contains "590.2 over 357", and the banner still reads
+**Submitted!**
+
+**One open item handed to the user, pre-deadline (Sep 13), not blocking.**
+**Figures are not attached.** The body carries four callouts (`[FIG-graveyard]`,
+`[FIG-placebo]`, `[FIG-exposure]`, `[FIG-calibration]`) and the PNGs are built and
+current in `docs/figures/`, but Kaggle's media upload opens a native OS file picker
+that browser automation must not trigger (it can hang the session). A clipboard-image
+paste into the markdown body was attempted as a workaround and did not get through —
+the editor would not reopen and the renderer went briefly unresponsive, so the attempt
+was abandoned rather than retried into a rabbit hole. **Drag-and-drop of the four PNGs
+into the writeup's Media gallery is a ~30-second manual step and is worth doing:**
+Report Score (10%) explicitly rewards figures, and until then those four callouts point
+at nothing.
 
 **Report relevance.** This entry *is* §6's closing decision, and the agent-identity
 error belongs in §5 as one more instance of the report's own subject: we mismeasured

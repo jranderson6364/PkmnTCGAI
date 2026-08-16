@@ -384,12 +384,16 @@ the Hard Part"**, Main Track,
 `/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/the-evaluator-is-the-hard-part`,
 verified SUBMITTED on the Writeups list. **Editable until Sep 13 2026 7:59 PM
 EDT.** Submitting early is downside-protection: unsubmitted drafts are not judged.
-(C) TWO OPTIONAL PRE-DEADLINE ITEMS, neither blocking: **(1) attach the 4 figures**
-from `docs/figures/` to the writeup's Media gallery by drag-and-drop (~30s; the
-body has `[FIG-*]` callouts and Report Score rewards figures; automation can't do
-it — native file picker). **(2) Optionally refresh the champion figure** to its
-final converged value in September; 590.2 @ n=357 is cited and is corroborated by
-588.5 @ n=370 (Δ1.7 = 0.04 σ̂).
+(C) The writeup now cites **588.5 @ n=370** (refreshed from 590.2 @ n=357 — Δ1.7 =
+0.04 σ̂ — so it obeys its own "cite the highest-exposure read" rule), with σ̂ 43 /
+SE 61 / MDE ≈170 and the belief-search null at −8.2 (0.1 SE) recomputed to match.
+**Note the champion figure elsewhere in this file still reads 590.2 @ n=357; both
+are correct point-in-time reads of the SAME submission and agree within 0.04 σ̂.**
+(D) ONE OPTIONAL ITEM LEFT, not blocking: **attach the 4 figures** from
+`docs/figures/` to the writeup's Media gallery by drag-and-drop (~30s). The body
+has `[FIG-*]` callouts that currently point at nothing, and Report Score (10%)
+rewards figures. Automation cannot do it — Kaggle's uploader opens a native OS
+file picker, and a clipboard-image-paste workaround was tried and failed.
 Full detail: report-log **2026-08-16** (top). Prior state below, still accurate.**
 
 **>>> 2026-08-15 STATE — THE LADDER IS DONE. (1) LADDER CLOSED, agent

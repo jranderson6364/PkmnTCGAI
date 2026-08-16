@@ -372,6 +372,26 @@ Enriching (13) → Dudunsparce only, never Alakazam.
 
 ## Outstanding Items (Priority Order)
 
+**>>> 2026-08-16 STATE — PROJECT CLOSED. Both deliverables are in.
+(A) LADDER ENDED (close 2026-08-16 23:59 UTC) with **both counting slots holding
+our own v29d**: `55534454` 651.8 @ n=42 and `54939468` 588.5 @ n=370; rank
+2810/6876. No final-day ship — re-shipping was EV-negative (651.8 sits above the
+600.0 seed) and the two public-agent forks that would have moved rank (778.2 →
+~1136, 933.8 → ~281) still miss the **1191.8** top-8 cutoff, so they buy a
+cosmetic number at the cost of the report's core claim. Declined deliberately.
+(B) STRATEGY REPORT **SUBMITTED** 2026-08-16 — Kaggle Writeup **"The Evaluator Is
+the Hard Part"**, Main Track,
+`/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/the-evaluator-is-the-hard-part`,
+verified SUBMITTED on the Writeups list. **Editable until Sep 13 2026 7:59 PM
+EDT.** Submitting early is downside-protection: unsubmitted drafts are not judged.
+(C) TWO OPTIONAL PRE-DEADLINE ITEMS, neither blocking: **(1) attach the 4 figures**
+from `docs/figures/` to the writeup's Media gallery by drag-and-drop (~30s; the
+body has `[FIG-*]` callouts and Report Score rewards figures; automation can't do
+it — native file picker). **(2) Optionally refresh the champion figure** to its
+final converged value in September; 590.2 @ n=357 is cited and is corroborated by
+588.5 @ n=370 (Δ1.7 = 0.04 σ̂).
+Full detail: report-log **2026-08-16** (top). Prior state below, still accurate.**
+
 **>>> 2026-08-15 STATE — THE LADDER IS DONE. (1) LADDER CLOSED, agent
 finalized: v29d re-shipped as **`55534454`** (`COMPLETE`, validation episode
 `93394130` clean), rebuilt from the champion bytes (SHA `acef3750`) and

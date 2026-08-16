@@ -4,10 +4,84 @@
 plain English, result with numbers, decision, report relevance. In September the
 final report is assembled from this file — nothing gets retrofitted. Newest first.*
 
-**Last updated:** 2026-08-15 (final ladder submission. The champion's ELO
-discrepancy is reconciled — the competing figures are one convergence curve, and
-the defensible number is **590.2 at n=357 public games**; v29d re-shipped as
-`55534454`, COMPLETE, validated. See the top entry.)
+**Last updated:** 2026-08-16 (**PROJECT CLOSE.** Ladder ended with v29d in both
+counting slots — no final-day ship, argued as EV. The Strategy writeup **"The
+Evaluator Is the Hard Part" is SUBMITTED** (Main Track, editable until Sep 13).
+Champion figure remains **590.2 at n=357**, now corroborated at 588.5 @ n=370. See
+the top two entries.)
+
+---
+
+## 2026-08-16 — PROJECT CLOSE: ladder ends with v29d in both slots; the Strategy writeup is SUBMITTED
+
+**Ladder — final state, no further ship.** Close is today 23:59 UTC. Verified at
+20:22 UTC and deliberately left alone:
+
+| slot | submission | code | publicScore | games |
+|---|---|---|---|---|
+| newest | `55534454` | v29d (acef3750) | 651.8 | 42 |
+| 2nd | `54939468` | v29d (acef3750) | 588.5 | 370 |
+
+Both counting slots hold our own gate-clean champion; v33-belief-search is evicted.
+Rank at check: **2810 / 6876**.
+
+**Why we did not ship again, stated as an EV argument.** Three levers existed and
+all were rejected on the numbers, not on sentiment:
+1. **Re-ship v29d again** — resets to the 600.0 seed. We were reading 651.8, i.e.
+   *above* the seed, so this is EV-negative. Rejected.
+2. **Ship the best public Alakazam pilot** (`alakazam_v9`, published 778.2) → rank
+   ~1136. 3. **Ship the best public agent overall** (`probability_v2`, 933.8) → rank
+   ~281. Both were rejected on a single decisive fact: **the top-8 cutoff is 1191.8**,
+   so *neither reaches the prize band*. They buy a rank number at the cost of making
+   this report's central claim false, in a track where the host states plainly that
+   middle/lower ladder tiers "can still achieve high overall scores through deep
+   analysis, originality, and well-structured reporting," and where ladder placing is
+   one of five Model-Score bullets. Paying our credibility for a cosmetic rank we
+   would then have to disclose is a bad trade at any exchange rate.
+
+**Report SUBMITTED.** Kaggle Writeup **"The Evaluator Is the Hard Part"**, Main
+Track, at
+`/competitions/pokemon-tcg-ai-battle-challenge-strategy/writeups/the-evaluator-is-the-hard-part`
+— status **SUBMITTED** (verified on the competition's own Writeups list, not just
+the success toast). Checklist 4/4. **It remains editable until the deadline, Sep 13
+2026 7:59 PM EDT**, so submitting 4 weeks early is pure downside-protection: drafts
+left unsubmitted at the deadline are *not judged*.
+
+**The submission caught a real error, and it was ours.** The draft described the
+**wrong agent**. It said "1,510-line" and listed `rescue_mode` as a shipped override
+mode, and its disclosure said the gate-failed `opp_tank_unreachable` edit "is inside
+the shipped agent." Verified by grep against the extracted tarball: `rescue_mode` 0
+occurrences, `opp_tank_unreachable` 0, while `desperation`, `_bench_target_priority`,
+`_opp_threatening` and `_safe_return` are all present. **Our own 2026-08-15 ship
+decision — v29d bytes over the working tree — had falsified three sentences in the
+report and nobody noticed for a day.** Corrected to 1,460 lines, the real shipped
+override set, and a disclosure that now says what actually happened. The corrected
+version is the better story: gate status beat recency at the deadline.
+
+**Word cap, closed properly.** The strict alnum count was 1999/2000, but a naive
+whitespace split of the markdown read 2062 — 161 of those are pure punctuation (79
+table pipes, 32 spaced em dashes). Since the rule says "may be subject to penalty"
+and Kaggle's counter is not visible to us, we unspaced 40 em dashes (standard US
+typography, not one word changed). Final: **rendered 1901, raw-markdown split 1998,
+strict 1999** — under on every reading.
+
+**Two open items handed to the user, both pre-deadline (Sep 13), neither blocking:**
+1. **Figures are not attached.** The body carries four callouts
+   (`[FIG-graveyard]`, `[FIG-placebo]`, `[FIG-exposure]`, `[FIG-calibration]`) and
+   the PNGs are built and current in `docs/figures/`, but Kaggle's media upload opens
+   a native OS file picker that browser automation must not trigger. Drag-and-drop
+   into the writeup's Media gallery is a ~30-second manual step and is worth doing —
+   Report Score (10%) explicitly rewards figures.
+2. **Refresh the champion figure near the deadline.** `54939468` has since read
+   **588.5 at n=370** (was 590.2 at n=357) — Δ1.7, i.e. **0.04 σ̂**, a non-event that
+   confirms convergence. The report cites 590.2 @ n=357, which is accurate as a
+   labelled point-in-time read; updating it to the final converged value in September
+   is the consistent move, since our whole thesis is that exposure governs the number.
+
+**Report relevance.** This entry *is* §6's closing decision, and the agent-identity
+error belongs in §5 as one more instance of the report's own subject: we mismeasured
+our own artifact because a late decision moved it and the documentation lagged.
+**The ladder is closed. The writeup is in. Remaining work is optional polish.**
 
 ---
 

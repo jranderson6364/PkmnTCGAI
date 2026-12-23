@@ -3,6 +3,8 @@
 *Pokemon TCG AI Battle Challenge (Kaggle) — Alakazam single-prize heuristic agent
 (ladder submission + NN teacher) and the learned-piloting neural-net track.*
 
+> **The competition is over.** It closed in October 2026. The v28 rule-based agent was my final entry, and it did not place. Everything below is kept as it was in July 2026.
+
 **Last updated:** 2026-07-06
 
 ---
